@@ -395,6 +395,31 @@ The honest conclusion is that monthly weather is not a useful predictor of next-
 
 ---
 
+## Phase 24: The Autumn Effect
+
+The weather null led to a better question. If snow is not where the OTP variation is, where is it? In the calendar. November is by far the worst month on the line: mean OTP 87.8% against 96.2% for the rest of the year, an 8.4-point gap, and it is the worst month of its year in 19 of 21 years. The effect is stable, with no time trend, and is consistent with the autumn slippery-rail season (fallen leaves crushed on the rails), plus occasional November storms such as Hurricane Sandy's aftermath in 2012 (74.4%).
+
+`Month_Number` is already the base model's top feature, so this phase tests whether making the autumn regime explicit adds anything. An `is_autumn` flag (the target month is October or November) is a calendar feature, known at forecast time, so it is leakage-free. Compared on the same 119 rolling origins, paired by month:
+
+| Model | MAE | vs base | Wilcoxon p |
+| ----- | --: | ------: | ---------: |
+| XGBoost + is_autumn | **1.390** | -0.133 (-8.7%) | **0.007** |
+| XGBoost + is_november | 1.396 | -0.126 | 0.038 |
+| XGBoost (base) | 1.523 | reference | reference |
+
+The autumn flag is a real, significant improvement, and unlike weather it survives a correction for the two features tried. But the mechanism is not what it first appears. Decomposing the gain by target month:
+
+| Target months | base MAE | + is_autumn MAE | mean gain |
+| ------------- | -------: | --------------: | --------: |
+| Autumn (Oct/Nov), 20 origins | 2.563 | 2.583 | -0.020 |
+| Rest of the year, 99 origins | 1.312 | 1.149 | +0.163 |
+
+The improvement comes entirely from the non-autumn months. November itself stays just as hard to predict. What the flag does is let the depth-limited tree isolate the anomalous autumn regime cleanly, so those months stop contaminating the fit for the other eleven. It is a regime-quarantine effect, not a way of forecasting the autumn slump, which remains intrinsically noisy (November OTP standard deviation 4.8 points against 2.2 for other months).
+
+This flag is not adopted into the base model, which stays frozen for the paper's headline comparison. It is recorded here as a validated, leakage-free feature. Reproduce with `python -m scripts.autumn_experiment`.
+
+---
+
 ## Phase 14: Time-Series Cross-Validation
 
 Phase 14 evaluated the XGBoost model using time-aware cross-validation.
