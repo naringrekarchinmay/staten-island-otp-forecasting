@@ -59,7 +59,7 @@ pip install -r requirements-dev.txt && pytest tests/
 * **Short single windows are unreliable.** The 7-Day series has 246 monthly observations. A single six-month hold-out cannot rank the models: one window put XGBoost first by 18.7%, the next put it third. The rolling-origin evaluation exists for exactly this reason, and any single-window number should be read as illustrative only.
 * **Unstable R².** Across the five expanding-window CV folds, R² averages 0.20 with a standard deviation of 0.33 and is negative in two folds. Point-error metrics (MAE, RMSE) are far more stable than R² on a series this short.
 * **Era dependence.** The model is most trustworthy where training history is long and conditions resemble the recent past. Fold 1 (MAE 2.76) and fold 5 (MAE 1.29) differ by more than a factor of two.
-* **No external drivers.** Weather, incidents, maintenance, and ridership are not in the feature set. February 2026 is a concrete example: a snowstorm cut OTP to 94%, and the model, seeing only internal momentum and seasonality, had no way to anticipate it. This is what motivates the planned weather features.
+* **External drivers add no measurable value at monthly granularity.** Incidents, maintenance, and ridership are not in the feature set. Weather was added and tested (Phase 23) and did not help: even with oracle foreknowledge, monthly snowfall does not explain the OTP the model misses, because high-snow months do not consistently have poor OTP. February 2026's drop to 94% is real but not predictable from monthly weather, even in hindsight. Storm-level daily weather remains untested.
 * **Intervals are one-step.** The calibrated 80% and 90% intervals apply to the one-month-ahead forecast. Multi-month forecasts feed predictions back as inputs, so error compounds with horizon and the plotted band understates uncertainty in later months.
 * **One line, one metric.** Results are specific to the SIR 7-Day OTP (without boat) series and should be revalidated before being applied to other lines or reliability measures.
 
@@ -374,6 +374,27 @@ Reproduce with `python scripts/rolling_origin_eval.py` (or `--report-only` to re
 
 ---
 
+## Phase 23: Weather Features (Negative Result)
+
+February 2026 was a real disruption: a snowstorm dropped 30 cm of snow and OTP fell to 94%. That motivated a controlled test of whether monthly weather (snowfall, precipitation, temperature, wind, from the Open-Meteo archive) improves the forecast. Two variants are compared against the base model on the same 119 rolling origins, paired by month:
+
+- **operational**: the feature month's weather, known when the forecast is made (a real forecast input).
+- **oracle**: the target month's weather, assuming foreknowledge (not a forecast; it measures how much of the missed OTP weather could explain at all).
+
+| Model | MAE | vs base | Wilcoxon p |
+| ----- | --: | ------: | ---------: |
+| XGBoost (base) | 1.523 | reference | reference |
+| XGBoost + weather (oracle) | 1.596 | +0.073 worse | 0.87 |
+| XGBoost + weather (operational) | 1.762 | +0.239 worse | 0.22 |
+
+Weather does not help. Both variants are slightly worse than the base, neither significantly. Restricting to the 13 heaviest-snow months (over 15 cm) does not rescue it: the oracle beats the base on only 6 of the 13. High-snow months do not consistently have poor OTP; March 2018 had 59 cm and was forecast well without any weather input.
+
+The oracle result is the informative one. Even with perfect foreknowledge of the weather, monthly aggregates do not explain the OTP the base model misses. SHAP on the oracle model shows why the added columns are not merely ignored but actively unhelpful: they absorb about 20% of in-sample attribution, yet `total_snowfall_cm` ranks 23rd of 25 features and the weather attribution lands mostly on temperature and precipitation, which are seasonal proxies already captured by month and season. The model fits weather in-sample and fails to generalize, the signature of overfitting on a short window, which is exactly why the model is judged by the rolling-origin test rather than its feature-importance chart.
+
+The honest conclusion is that monthly weather is not a useful predictor of next-month OTP for this line. Whether storm-level daily weather aligned to specific service days would help is a different question this monthly design cannot answer, and is left as future work. Reproduce with `python -m scripts.weather_experiment`.
+
+---
+
 ## Phase 14: Time-Series Cross-Validation
 
 Phase 14 evaluated the XGBoost model using time-aware cross-validation.
@@ -668,7 +689,7 @@ Completed. This phase formalized the research question, methodology, hypotheses,
 
 ### Phase 17: Weather Feature Enhancement
 
-Add external weather-related features such as precipitation, snow, temperature, wind, and seasonal weather indicators. Compare the base model with a weather-enhanced model.
+Completed as a negative result (see Phase 23 above). Monthly weather features were added and tested against the base model with a controlled rolling-origin comparison; they did not improve the forecast. The remaining open question is whether storm-level daily weather aligned to specific service days would help, which the monthly design cannot answer.
 
 ### Phase 18: OTP Risk Classification
 

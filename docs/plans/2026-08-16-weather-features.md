@@ -360,29 +360,29 @@ shock-month results. <one line stating the actual finding>."
 **Interfaces:**
 - Consumes: the Phase 23 outputs and the weather feature tables.
 
-- [ ] **Step 1: SHAP on the weather model**
+- [x] **Step 1: SHAP on the weather model**
 
 Fit the oracle weather XGBoost on the full series, compute SHAP, and confirm whether snowfall and freezing-days rank among the influential features. Save the bar plot and an importance CSV. On the February 2026 row specifically, produce a SHAP explanation showing snowfall pushing the prediction down; this is the figure that makes the weather argument concrete.
 
-- [ ] **Step 2: Verify every number against the CSVs**
+- [x] **Step 2: Verify every number against the CSVs**
 
 Mechanically check that each figure quoted in the README matches `outputs/reports/phase23_*.csv`, the same guard used in the data-refresh plan. No hand-entered numbers.
 
-- [ ] **Step 3: Write the README section**
+- [x] **Step 3: Write the README section**
 
 Add a Phase 23 section reporting the operational and oracle results with their paired p-values and the shock-month table, in the honest framing the result supports. If operational weather did not help, say so directly; the paper's contribution is the controlled test, not a guaranteed win. Update the limitations note about "no external drivers" to reflect what was actually found.
 
-- [ ] **Step 4: Dashboard (conditional)**
+- [x] **Step 4: Dashboard (conditional)**
 
 Only if the operational result is significant, add a weather tab to the Research page in the existing style. If the result is oracle-only or negative, leave the dashboard as is and keep the finding in the README and report; do not imply an operational gain the data does not support.
 
-- [ ] **Step 5: Record the outcome and commit**
+- [x] **Step 5: Record the outcome and commit**
 
 Fill in the outcome at the top of this plan's self-review, then commit README, notebook, figures, and any dashboard change. Push and confirm CI is green.
 
 ## Self-Review Notes
 
-- **Outcome (fill in on completion):** <operational significant? oracle shock-month effect? negative?>
+- **Outcome (2026-08-23):** Negative result. Neither operational (MAE +0.239, p=0.22) nor oracle (+0.073, p=0.87) weather beats the base; both trend slightly worse. On 13 shock months the oracle beats base on only 6. SHAP shows weather absorbs ~20% of in-sample attribution but total_snowfall_cm ranks 23/25 and it does not generalize. Monthly weather is not a useful predictor here; the dashboard was left unchanged (operational not significant), and the finding is written up in the README and limitations. Storm-level daily weather is the remaining open question.
 - **The one correctness risk that matters:** the target-month offset in the oracle join (Task 2 Step 2). Getting it backwards would attach the wrong month's weather and silently produce a wrong conclusion in either direction; the explicit Feb 2026 assertion is the guard.
 - **Leakage:** the oracle variant intentionally uses the target month's weather. This is sound because weather is exogenous to OTP and no OTP value from the future is used; the framing (not a real forecast) is what keeps it honest. The operational variant has no such subtlety.
 - **Frozen data:** weather is frozen at the 2026-06 MTA vintage. Do not extend the weather series past the OTP series, or the join gains target months with no OTP.
