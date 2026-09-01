@@ -6,3 +6,7 @@ __pycache__/
 *.log
 
 ~$*
+
+# Local virtual environments
+.venv-notebooks/
+.venv/
