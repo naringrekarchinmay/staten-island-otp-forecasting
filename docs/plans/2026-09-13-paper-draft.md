@@ -70,8 +70,8 @@ python3 -m venv .venv-notebooks
 - `extract_numbers(markdown_path: Path) -> dict[str, float]` pulling labelled values out of the paper's results tables.
 - One test per results table, each asserting against the matching CSV with an explicit tolerance tied to the stated rounding.
 
-- [ ] **Step 1:** Write the failing tests first. `reports/paper.md` does not exist yet, so they fail on a missing file. That is the intended red state.
-- [ ] **Step 2:** Assert these bindings, reading each from its CSV rather than hardcoding:
+- [x] **Step 1:** Write the failing tests first. `reports/paper.md` does not exist yet, so they fail on a missing file. That is the intended red state.
+- [x] **Step 2:** Assert these bindings, reading each from its CSV rather than hardcoding:
   - Main comparison table to `phase22_rolling_origin_summary.csv` (MAE for SARIMA, Prophet, XGBoost, Naive, 3-Month MA, 6-Month MA; N = 119).
   - Paired p-values to `phase22_rolling_origin_paired_vs_xgboost.csv`.
   - Single-window table to `phase13_model_comparison.csv` (current vintage).
@@ -81,10 +81,19 @@ python3 -m venv .venv-notebooks
   - Autumn comparison to `phase24_autumn_comparison.csv` and the by-regime split to `phase24_autumn_by_regime.csv`.
   - SHAP ranking order to `shap_importance.csv`.
   - Data description counts to `data/raw/cleaned_staten_island_otp.csv`: 1230 total rows, 246 in the 7-Day category, 2006-01 to 2026-06. The old report said 241.
-- [ ] **Step 3:** Also assert the same bindings against `README.md`, so the two documents cannot drift apart again.
-- [ ] **Step 4:** Watch every test fail for the right reason before moving on.
+- [x] **Step 3:** Also assert the same bindings against `README.md`, so the two documents cannot drift apart again.
+- [x] **Step 4:** Watch every test fail for the right reason before moving on.
 
 ---
+
+**Outcome (2026-09-13):** `tests/test_report_numbers.py` adds 14 tests. Tables opt in with an HTML comment naming their source CSV and mapping each column, so the binding is visible in the document itself rather than hidden in Python. Three tests check the checker against synthetic tables, including one that confirms 1.4 is accepted and 1.3 rejected as roundings of 1.3723, so the harness is known to be capable of failing.
+
+Two numbers in README.md were wrong and are now fixed:
+
+- **Cross-validated MAE spread.** README said `2.11 ± 0.59`. The CSV standard deviation is 0.5621, so it should read `2.11 ± 0.56`. The 0.59 was a survival of the pre-refresh 0.5936.
+- **The November denominator.** README said November is the worst month "in 19 of 21 years". The series spans 21 calendar years but contains only 20 Novembers, because the data ends in June 2026. Verified independently from the raw data: 19 of 20, with 2007 the exception (September and November tied at 0.932, and the tie went to September). Now reads "19 of the 20 Novembers on record".
+
+The three paper tests were confirmed failing against the absent file, then gated on `reports/paper.md` existing so that main keeps a green CI. The gate was verified by dropping in a stub paper with a deliberately wrong MAE: six tests fired, including the table mismatch and every missing prose fact. Once the file exists nothing can be skipped.
 
 ## Phase C: Write the paper
 

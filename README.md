@@ -16,6 +16,8 @@ The headline finding is a negative one, and that is the interesting part. Across
 
 Rolling-origin evaluation: at each of 119 months the model sees data up to that month and forecasts the next, so every model performs the same one-step-ahead task. Mean absolute error is in OTP points.
 
+<!-- verify: source=outputs/reports/phase22_rolling_origin_summary.csv,outputs/reports/phase22_rolling_origin_paired_vs_xgboost.csv; key=Model; check=MAE:MAE, Paired vs XGBoost:p_value -->
+
 | Model | MAE | Paired vs XGBoost |
 | ----- | --: | ----------------- |
 | SARIMA | **1.37** | tie (p = 0.05) |
@@ -31,7 +33,7 @@ The defensible claim is a three-way tie at the top and a clear gap to the simple
 | ------ | ------ | ------------------- |
 | XGBoost vs naive baseline | ~30% lower MAE (p = 0.03) | 119 rolling one-step-ahead forecasts |
 | Top three models | statistically tied, MAE 1.37 to 1.52 | paired Wilcoxon tests |
-| Cross-validated MAE | 2.11 ± 0.59 | 5 expanding-window folds, 2010 to 2026 |
+| Cross-validated MAE | 2.11 ± 0.56 | 5 expanding-window folds, 2010 to 2026 |
 | 80% interval coverage | 79.5% observed | residual intervals on CV predictions |
 | 90% interval coverage | 89.7% observed | residual intervals on CV predictions |
 
@@ -336,6 +338,8 @@ To avoid data leakage, XGBoost was retrained using only data available before th
 
 ### Phase 13 Results
 
+<!-- verify: source=outputs/reports/phase13_model_comparison.csv; key=Model; check=MAE:MAE, RMSE:RMSE, R²:R2, MAPE:MAPE -->
+
 | Model                  |    MAE |   RMSE |      R² |   MAPE |
 | ---------------------- | -----: | -----: | ------: | -----: |
 | Prophet                | 1.2190 | 1.6974 | -0.0535 | 1.2718 |
@@ -359,6 +363,8 @@ The lesson is that six points cannot separate six models. Phase 22 replaces this
 
 The single hold-out of Phase 13 proved fragile, so this phase evaluates every model the same way over many origins. At each of 119 months (a ten-year minimum training history and up), each model sees on-time performance up to that month and forecasts the next. Every model performs the identical one-step-ahead task, which removes a horizon mismatch in the Phase 13 setup where SARIMA and Prophet forecast six months blind while the other models advanced on true history.
 
+<!-- verify: source=outputs/reports/phase22_rolling_origin_summary.csv,outputs/reports/phase22_rolling_origin_paired_vs_xgboost.csv; key=Model; check=MAE:MAE, RMSE:RMSE, Median AE:MedianAE, Paired vs XGBoost:p_value -->
+
 | Model                  |  MAE |  RMSE | Median AE | Paired vs XGBoost |
 | ---------------------- | ---: | ----: | --------: | ----------------- |
 | SARIMA                 | 1.37 | 1.85 |      0.96 | tie (p = 0.05)    |
@@ -381,6 +387,8 @@ February 2026 was a real disruption: a snowstorm dropped 30 cm of snow and OTP f
 - **operational**: the feature month's weather, known when the forecast is made (a real forecast input).
 - **oracle**: the target month's weather, assuming foreknowledge (not a forecast; it measures how much of the missed OTP weather could explain at all).
 
+<!-- verify: source=outputs/reports/phase23_weather_comparison.csv; key=Model; check=MAE:MAE, vs base:MeanAE_Diff, Wilcoxon p:p_value -->
+
 | Model | MAE | vs base | Wilcoxon p |
 | ----- | --: | ------: | ---------: |
 | XGBoost (base) | 1.523 | reference | reference |
@@ -397,9 +405,11 @@ The honest conclusion is that monthly weather is not a useful predictor of next-
 
 ## Phase 24: The Autumn Effect
 
-The weather null led to a better question. If snow is not where the OTP variation is, where is it? In the calendar. November is by far the worst month on the line: mean OTP 87.8% against 96.2% for the rest of the year, an 8.4-point gap, and it is the worst month of its year in 19 of 21 years. The effect is stable, with no time trend, and is consistent with the autumn slippery-rail season (fallen leaves crushed on the rails), plus occasional November storms such as Hurricane Sandy's aftermath in 2012 (74.4%).
+The weather null led to a better question. If snow is not where the OTP variation is, where is it? In the calendar. November is by far the worst month on the line: mean OTP 87.8% against 96.2% for the rest of the year, an 8.4-point gap, and it is the worst month of its year in 19 of the 20 Novembers on record. The effect is stable, with no time trend, and is consistent with the autumn slippery-rail season (fallen leaves crushed on the rails), plus occasional November storms such as Hurricane Sandy's aftermath in 2012 (74.4%).
 
 `Month_Number` is already the base model's top feature, so this phase tests whether making the autumn regime explicit adds anything. An `is_autumn` flag (the target month is October or November) is a calendar feature, known at forecast time, so it is leakage-free. Compared on the same 119 rolling origins, paired by month:
+
+<!-- verify: source=outputs/reports/phase24_autumn_comparison.csv; key=Model; check=MAE:MAE, vs base:MeanAE_Diff, Wilcoxon p:p_value -->
 
 | Model | MAE | vs base | Wilcoxon p |
 | ----- | --: | ------: | ---------: |
@@ -408,6 +418,8 @@ The weather null led to a better question. If snow is not where the OTP variatio
 | XGBoost (base) | 1.523 | reference | reference |
 
 The autumn flag is a real, significant improvement, and unlike weather it survives a correction for the two features tried. But the mechanism is not what it first appears. Decomposing the gain by target month:
+
+<!-- verify: source=outputs/reports/phase24_autumn_by_regime.csv; key=Regime; check=base MAE:Base_MAE, + is_autumn MAE:Model_MAE, mean gain:Mean_Gain -->
 
 | Target months | base MAE | + is_autumn MAE | mean gain |
 | ------------- | -------: | --------------: | --------: |
@@ -428,6 +440,8 @@ Instead of relying on only one train-test split, the model was evaluated across 
 
 ### Phase 14 Average Results
 
+<!-- verify: source=outputs/reports/phase14_timeseries_cv_summary.csv; key=Metric; check=Value:Mean -->
+
 | Metric       |   Value |
 | ------------ | ------: |
 | Average MAE  |  2.1111 |
@@ -436,6 +450,8 @@ Instead of relying on only one train-test split, the model was evaluated across 
 | Average MAPE | 2.2619% |
 
 ### Phase 14 Fold Results
+
+<!-- verify: source=outputs/reports/phase14_timeseries_cv_results.csv; key=Fold; check=MAE:MAE, RMSE:RMSE, R²:R2, MAPE:MAPE -->
 
 | Fold | Test Period        |    MAE |   RMSE |      R² |    MAPE |
 | ---: | ------------------ | -----: | -----: | ------: | ------: |
@@ -475,6 +491,8 @@ Prediction intervals were created using residual percentiles:
 * 90% interval: 5th percentile residual to 95th percentile residual
 
 ### Phase 15 Interval Results
+
+<!-- verify: source=outputs/reports/phase15_prediction_interval_summary.csv; key=Interval; check=Actual Coverage:Coverage_Percentage, Average Interval Width:Average_Interval_Width -->
 
 | Interval                | Expected Coverage | Actual Coverage | Average Interval Width |
 | ----------------------- | ----------------: | --------------: | ---------------------: |
