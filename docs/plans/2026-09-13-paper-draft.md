@@ -1,0 +1,177 @@
+# Paper Draft Rewrite Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking. One task per session unless the user says continue.
+
+**Goal:** Replace the stale course report with a paper-shaped draft written against the frozen numbers, so the repository contains no artifact that still tells the retired "+18.7%" story. The draft is structured for a venue, not for a course, so that picking the paper back up later needs no second rewrite.
+
+**Architecture:** The paper is a new document, `reports/paper.md`. The existing `reports/final_report.md` was a real submitted course deliverable, so it is archived rather than retroactively edited. Every number in the paper is asserted against a committed CSV by a pytest test written before the prose, which makes the existing "verify numbers mechanically" convention enforceable by CI instead of by discipline.
+
+**Tech Stack:** Markdown, pytest, pandas, pandoc (for PDF), the frozen CSVs under `outputs/reports/`, figures under `outputs/figures/`.
+
+## Global Constraints
+
+- **The data stays frozen at 2006-01 to 2026-06** (Socrata `fccm-griq`, retrieved 2026-08-16). Do not refresh, do not rerun the experiment scripts in a way that rewrites the phase CSVs. `--report-only` is the only permitted rebuild.
+- **`is_autumn` is not adopted.** It is reported as Phase 24, a documented finding. The base model in every headline table is the Phase 22 XGBoost without it.
+- **Every number in the paper must come from a committed CSV** and be asserted by `tests/test_report_numbers.py`. No hand-typed figures. If a number is not in a CSV, either it does not go in the paper or the CSV is the thing that needs fixing.
+- **The operational / oracle distinction from Phase 23 must never be blurred.** See `docs/plans/2026-08-16-weather-features.md`.
+- **The Phase 24 nuance must never be flattened.** The gain is regime isolation across the 99 non-autumn origins, not a model that predicts November. `phase24_autumn_by_regime.csv` shows autumn itself gets marginally worse.
+- **Humanizer applies to all prose:** no em dashes, no AI vocabulary, no rule-of-three padding, straight quotes.
+- **TDD:** the number-verification test is written and failing before the results prose is written.
+
+## Assumption the user can override in one line
+
+`reports/final_report.md` is moved to `reports/archive/` with its superseded banner intact, and `reports/paper.md` becomes the live document. The alternative is to overwrite `final_report.md` in place, which loses the record of what was actually submitted for the course.
+
+---
+
+## Phase A: Unblock the environment
+
+### Task A1: Recreate the notebook venv and repoint the kernel
+
+**Files:**
+- Create: `.venv-notebooks/` (untracked)
+- Modify: `.gitignore`
+
+- [x] **Step 1:** Create the venv and install pinned deps
+
+```bash
+python3 -m venv .venv-notebooks
+./.venv-notebooks/bin/pip install -r requirements-notebooks.txt
+```
+
+- [x] **Step 2:** Repoint the `conda-base-py` kernelspec at it
+
+```bash
+./.venv-notebooks/bin/python -m ipykernel install --user --name conda-base-py --display-name "Python (conda-base-py)"
+```
+
+- [x] **Step 3:** Confirm `.venv-notebooks/` is in `.gitignore`; add it if not.
+
+### Task A2: Verify the environment reproduces the frozen results
+
+- [x] **Step 1:** `/opt/anaconda3/bin/python3 -m pytest tests/` passes (91 tests at last commit).
+- [x] **Step 2:** `./.venv-notebooks/bin/python -m scripts.autumn_experiment --report-only` runs clean and leaves `outputs/reports/phase24_*.csv` byte-identical (`git status` stays clean). Same for `python -m scripts.weather_experiment --report-only`.
+- [x] **Step 3:** If any CSV changes, stop and report. A changed CSV means the frozen numbers are not reproducible and the paper cannot be written against them yet.
+
+**Outcome (2026-09-13):** Both rebuilds ran clean. The Phase 24 CSVs came back byte-identical. The three Phase 23 CSVs came back differing at a maximum relative distance of 6.1e-13 across 51 numeric cells, which is floating-point summation order, not a moved result. Every value is identical at 4 decimal places and every p-value is identical at full precision. The rebuilt Phase 23 base MAE (1.5225064189494162) agrees with Phase 22 and Phase 24 exactly, where the committed file carried ...153, so the committed file was the odd one out. The working tree was restored to the committed artifacts rather than re-committing the churn. Figures also differ byte-wise on every rebuild because matplotlib stamps PNG metadata; that is not evidence a number moved.
+
+**This constrains Task B1:** the number-verification test must compare at a stated rounding tolerance. An exact string or float equality test would be green today and red on someone else's machine for reasons that have nothing to do with the paper being wrong.
+
+---
+
+## Phase B: Make the numbers mechanically checkable (TDD, before any prose)
+
+### Task B1: Number-verification test
+
+**Files:**
+- Create: `tests/test_report_numbers.py`
+
+**Interfaces:**
+- `extract_numbers(markdown_path: Path) -> dict[str, float]` pulling labelled values out of the paper's results tables.
+- One test per results table, each asserting against the matching CSV with an explicit tolerance tied to the stated rounding.
+
+- [ ] **Step 1:** Write the failing tests first. `reports/paper.md` does not exist yet, so they fail on a missing file. That is the intended red state.
+- [ ] **Step 2:** Assert these bindings, reading each from its CSV rather than hardcoding:
+  - Main comparison table to `phase22_rolling_origin_summary.csv` (MAE for SARIMA, Prophet, XGBoost, Naive, 3-Month MA, 6-Month MA; N = 119).
+  - Paired p-values to `phase22_rolling_origin_paired_vs_xgboost.csv`.
+  - Single-window table to `phase13_model_comparison.csv` (current vintage).
+  - Cross-validation summary to `phase14_timeseries_cv_summary.csv` (MAE 2.1111 +/- 0.5621, not the 2.11 +/- 0.5936 the old report carried).
+  - Interval bounds, coverage, and widths to `phase15_prediction_interval_summary.csv` (-3.0296/+3.296, 79.4872%, width 6.1501; -3.873/+4.0214, 89.7436%, width 7.4622). The old report's -3.13/+3.36 and -4.48/+4.20 are wrong and are the reason this test exists.
+  - Weather comparison to `phase23_weather_comparison.csv` and `phase23_weather_paired.csv`.
+  - Autumn comparison to `phase24_autumn_comparison.csv` and the by-regime split to `phase24_autumn_by_regime.csv`.
+  - SHAP ranking order to `shap_importance.csv`.
+  - Data description counts to `data/raw/cleaned_staten_island_otp.csv`: 1230 total rows, 246 in the 7-Day category, 2006-01 to 2026-06. The old report said 241.
+- [ ] **Step 3:** Also assert the same bindings against `README.md`, so the two documents cannot drift apart again.
+- [ ] **Step 4:** Watch every test fail for the right reason before moving on.
+
+---
+
+## Phase C: Write the paper
+
+### Task C1: Scaffold, abstract, introduction
+
+**Files:**
+- Create: `reports/paper.md`
+
+Target structure:
+
+1. Abstract
+2. Introduction
+3. Related Work
+4. Data
+5. Methods
+6. Results (subsections in Task C3)
+7. Discussion
+8. Limitations
+9. Conclusion
+10. References
+11. Appendix: Reproducibility
+
+- [ ] **Step 1:** Write the abstract. The claim is: three models tie at the top, all three beat simple baselines by about 30%, and a single-window hold-out on the same data produced a confident ranking that reversed. No "+18.7%" anywhere.
+- [ ] **Step 2:** Write the introduction. The contribution is the evaluation-protocol finding, not a new model. State that plainly rather than leading with XGBoost.
+- [ ] **Step 3:** Adapt Related Work from the old report's Section 3. It is still accurate; add the forecasting-evaluation literature that motivates rolling origins and paired tests, since that is now the spine.
+
+### Task C2: Data and Methods
+
+- [ ] **Step 1:** Data section against the frozen vintage. State the retrieval date and that the Socrata source is updated in place and unversioned, so the date is the only identifier of the sample.
+- [ ] **Step 2:** Methods: target definition, feature engineering (lags, rolling windows, calendar, operational), the five comparison models, and the recursive multi-step forecast.
+- [ ] **Step 3:** Methods: the rolling-origin protocol as the primary design (119 origins, one-step-ahead, refit at each origin), the paired Wilcoxon test on errors matched by month, and the residual-percentile interval construction.
+- [ ] **Step 4:** Methods: describe the single-window and expanding-window CV designs as secondary, and say up front why the single-window one is reported as a cautionary result.
+
+### Task C3: Results
+
+- [ ] **Step 1:** 6.1 Main comparison. The Phase 22 table plus the paired tests. State that SARIMA's edge sits on the 0.05 boundary and would not survive correction for multiple comparisons.
+- [ ] **Step 2:** 6.2 Fragility of single-window evaluation. Show the 2026-01 vintage result (XGBoost first, MAE 1.2087, 18.7% ahead of the best baseline) next to the same protocol on the 2026-06 vintage (XGBoost third of six, MAE 1.6456, behind Prophet and the 3-month moving average). Be explicit that two things changed together: five months of new data arrived and the six-month test window slid forward with it. The point is that the design is unstable under either, not that the vintage alone caused it.
+- [ ] **Step 3:** 6.3 Interval calibration. Phase 15 numbers from the CSV, with the corrected bounds and widths.
+- [ ] **Step 4:** 6.4 Feature attribution. SHAP ranking from `shap_importance.csv`, led by Month_Number and Delay_Rate.
+- [ ] **Step 5:** 6.5 Weather does not help. Phase 23 as a plainly reported negative result, with the operational and oracle framings labelled separately in every sentence and table. Include the Feb 2026 and Mar 2018 cases: a 30 cm snow month with 94% OTP and a 59 cm snow month the base model forecast fine.
+- [ ] **Step 6:** 6.6 The November effect and regime isolation. Phase 24. Lead with the by-regime split so the mechanism is visible before the headline MAE gain. State that `is_autumn` is documented but not adopted, and why.
+
+### Task C4: Discussion, Limitations, Conclusion, References, Appendix
+
+- [ ] **Step 1:** Discussion. What a planner can and cannot do with a one-step forecast whose 80% interval is about 6 OTP points wide.
+- [ ] **Step 2:** Limitations. Update from the old Section 14: correct the sample size to 246, replace the era-dependence numbers, and remove "no exogenous drivers" as a limitation since weather was tested and reported as a null.
+- [ ] **Step 3:** Conclusion. Retire the 18.7% claim explicitly.
+- [ ] **Step 4:** References. Carry over Chen and Guestrin, Lundberg and Lee, Taylor and Letham, MTA Open Data. Add Open-Meteo / ERA5 for the weather data and a rolling-origin evaluation reference.
+- [ ] **Step 5:** Reproducibility appendix: environment pins and why they are pinned, script invocations (`python -m scripts.*`), notebook order, and the CSV that backs each table.
+
+### Task C5: Figures
+
+- [ ] **Step 1:** Replace the old report's "figure placeholder" lines with real embedded images at `../outputs/figures/...`.
+- [ ] **Step 2:** Include at minimum: `otp_trend.png`, `phase22_rolling_origin_errors.png`, `phase15_prediction_intervals.png`, `phase15_interval_coverage.png`, `shap_summary.png`, `phase23_weather_errors.png`, `phase24_autumn_errors.png`.
+- [ ] **Step 3:** Verify every image path resolves from `reports/`.
+
+### Task C6: Verification and prose pass
+
+- [ ] **Step 1:** `pytest tests/test_report_numbers.py` goes green. Do not adjust the test to match the prose; adjust the prose.
+- [ ] **Step 2:** Full suite green.
+- [ ] **Step 3:** Humanizer pass over the whole paper.
+- [ ] **Step 4:** Grep the repository for `18.7` and for `2026-01` and confirm every surviving hit is either in the archived report, in git history, or in a sentence that is explicitly describing the retired claim.
+
+### Task C7: PDF and archival
+
+- [ ] **Step 1:** Generate `reports/paper.pdf` with pandoc.
+- [ ] **Step 2:** `git mv reports/final_report.md reports/archive/2026-07-final_report.md` and the same for `final_report.pdf`. Leave the superseded banner in place and add one line pointing at `reports/paper.md`.
+- [ ] **Step 3:** Update any link to `reports/final_report.md` in README or docs.
+- [ ] **Step 4:** Commit.
+
+---
+
+## Phase D: Loose ends
+
+### Task D1: Fix the broken README image
+
+- [ ] `README.md` references `docs/images/phase22_rolling_origin_errors.png`, which does not exist. Either copy the figure from `outputs/figures/` into `docs/images/` or repoint the link. Then add a test that every relative image path in README and the paper resolves, so this cannot recur.
+
+### Task D2: Fill in the GitHub repo About field
+
+- [ ] `gh` is installed now, so this no longer needs a browser. Set description, website (the Streamlit URL), and topics with `gh repo edit`.
+
+---
+
+## Phase E: Parked, not in this plan
+
+- `reports/final_presentation.pptx` (July) still carries the +18.7% story. It is a course artifact like the old report. Decide whether to archive it alongside or rebuild it from the paper. Not blocking.
+- Adopting `is_autumn` into the base model and dashboard, post-paper.
+- Daily storm-level weather as a new phase, given the monthly null.
+- Refreshing the MTA data past 2026-06.
