@@ -1,26 +1,26 @@
 Feature,MeanAbsSHAP,is_weather
-Month_Number,1.0476351,False
-Delayed Trains,0.8329257,False
-Year,0.43678895,False
-total_precip_mm,0.2488363,True
-Delay_Rate,0.23006597,False
-On-Time Trips,0.15863448,False
-min_temp_c,0.15818968,True
-max_daily_snowfall_cm,0.13143466,True
-mean_temp_c,0.12954858,True
-Delayed_Trains_Lag_1,0.11101752,False
-OTP_Lag_2,0.09742515,False
-OTP_Lag_3,0.094631724,False
-Quarter,0.0837887,False
-max_wind_kmh,0.079052545,True
-Scheduled Trips,0.07710993,False
-OTP_Rolling_6,0.07452607,False
-Delayed_Trains_Rolling_3,0.048364732,False
-OTP_Lag_1,0.043775342,False
-OTP_Rolling_3,0.043377537,False
-freezing_days,0.042572655,True
-Season_Winter,0.041228972,False
-snow_days,0.021731345,True
-total_snowfall_cm,0.021488197,True
-Season_Summer,0.008386798,False
+Month_Number,1.0170666,False
+Delayed Trains,0.807652,False
+Year,0.4226959,False
+Delay_Rate,0.2741781,False
+total_precip_mm,0.23913758,True
+min_temp_c,0.17628087,True
+On-Time Trips,0.143578,False
+OTP_Lag_3,0.12946898,False
+max_daily_snowfall_cm,0.12657893,True
+mean_temp_c,0.12614322,True
+OTP_Lag_2,0.10786207,False
+OTP_Rolling_6,0.10496151,False
+Delayed_Trains_Lag_1,0.09316505,False
+max_wind_kmh,0.08540737,True
+Quarter,0.08347893,False
+freezing_days,0.07802488,True
+Scheduled Trips,0.06854755,False
+OTP_Rolling_3,0.048870787,False
+Season_Winter,0.04085351,False
+OTP_Lag_1,0.03477084,False
+Delayed_Trains_Rolling_3,0.03387346,False
+snow_days,0.025176609,True
+total_snowfall_cm,0.01800701,True
+Season_Summer,0.0,False
 Season_Spring,0.0,False

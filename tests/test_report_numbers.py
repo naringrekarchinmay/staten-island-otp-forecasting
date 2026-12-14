@@ -53,8 +53,8 @@ ROW_ALIASES = {
     "averagermse": "rmse",
     "averager2": "r2",
     "averagemape": "mape",
-    "autumnoctnov20origins": "autumnoctnov",
-    "restoftheyear99origins": "restofyear",
+    "autumnoctnov21origins": "autumnoctnov",
+    "restoftheyear103origins": "restofyear",
 }
 
 
@@ -208,7 +208,9 @@ def check_table(
 # The checker must be able to fail. These two tests prove it.
 # --------------------------------------------------------------------------
 
-GOOD_TABLE = """<!-- verify: source=outputs/reports/phase22_rolling_origin_summary.csv; key=Model; check=MAE:MAE -->
+# The fixture reads the archived 2026-06 results, which never change, so these
+# self-tests do not break each time a data refresh moves the live CSVs.
+GOOD_TABLE = """<!-- verify: source=outputs/reports/vintages/2026-06/phase22_rolling_origin_summary.csv; key=Model; check=MAE:MAE -->
 
 | Model | MAE |
 | ----- | --: |
@@ -298,14 +300,18 @@ def existing_documents():
 
 RETIRED_CLAIMS = [
     (r"18\.7\s*%", "the retired single-window '+18.7%' headline"),
-    (r"\b241\s+(?:monthly\s+)?(?:observations|rows|months)", "the old 7-Day row count (the data has 246)"),
+    (r"\b241\s+(?:monthly\s+)?(?:observations|rows|months)", "the 2026-01 7-Day row count (the data has 251)"),
+    (r"\b246\s+(?:monthly\s+)?(?:observations|rows|months)", "the 2026-06 7-Day row count (the data has 251)"),
     (r"(?<![A-Za-z0-9])[-\u2212]\s?3\.13\b", "the old 80% interval lower bound (CSV says -3.0296)"),
     (r"(?<![A-Za-z0-9])[-\u2212]\s?4\.48\b", "the old 90% interval lower bound (CSV says -3.873)"),
     (r"\b2\.1107\b", "the old CV mean MAE (CSV says 2.1111)"),
     (r"\b0\.5936\b", "the old CV standard deviation (CSV says 0.5621)"),
     (r"width\D{0,20}6\.30\b", "the old 80% interval width (CSV says 6.1501)"),
     (r"width\D{0,20}8\.18\b", "the old 90% interval width (CSV says 7.4622)"),
-    (r"\b1\.2087\b", "the old Phase 13 XGBoost MAE (this vintage gives 1.6456)"),
+    (r"\b1\.2087\b", "the 2026-01 Phase 13 XGBoost MAE (this vintage gives 0.9837)"),
+    (r"\b1\.6456\b", "the 2026-06 Phase 13 XGBoost MAE (this vintage gives 0.9837)"),
+    (r"\b2\.11\s*\u00b1\s*0\.56\b", "the 2026-06 CV MAE (CSV says 2.08 \u00b1 0.59)"),
+    (r"\b19 of (?:the )?20\b", "the 2026-06 November count (now 20 of the 21 Novembers)"),
 ]
 
 # Citing a retired number is allowed when the sentence marks it as history. That
@@ -348,35 +354,39 @@ def test_data_description_counts_match_the_data():
     cleaned = REPO_ROOT / "data" / "raw" / "cleaned_staten_island_otp.csv"
     _, rows = load_csv(cleaned)
     seven_day = [r for r in rows if r["Day Time"].strip() == "7-Day"]
-    assert len(rows) == 1230
-    assert len(seven_day) == 246
+    # Pinned to the 2026-11 vintage (retrieved 2026-12-14). A refresh must update
+    # these and the documents together.
+    assert len(rows) == 1255
+    assert len(seven_day) == 251
     assert seven_day[0]["Month"].startswith("2006-01")
-    assert seven_day[-1]["Month"].startswith("2026-06")
+    assert seven_day[-1]["Month"].startswith("2026-11")
 
     for name, path in existing_documents():
         text = path.read_text()
-        assert "246" in text, f"{name} does not state the 7-Day sample size (246)"
-        assert "2026-06" in text or "June 2026" in text, f"{name} does not state the data vintage end"
+        assert "251" in text, f"{name} does not state the 7-Day sample size (251)"
+        assert "2026-11" in text or "November 2026" in text, f"{name} does not state the data vintage end"
 
 
 def test_headline_improvement_over_baseline_is_derived_from_the_csv():
-    """The '~30% better than naive' claim must follow from the rolling-origin MAEs."""
+    """The XGBoost-vs-naive percentage in the documents must follow from the rolling-origin MAEs."""
     _, rows = load_csv(REPO_ROOT / "outputs" / "reports" / "phase22_rolling_origin_summary.csv")
     mae = {r["Model"]: float(r["MAE"]) for r in rows}
     improvement = (mae["Naive"] - mae["XGBoost"]) / mae["Naive"] * 100
-    assert 29.0 <= improvement <= 31.0, (
-        f"the '~30%' claim no longer holds: XGBoost is {improvement:.1f}% better than naive"
-    )
+    assert round(improvement) == 29, f"XGBoost is now {improvement:.1f}% better than naive"
+    for name, path in existing_documents():
+        assert f"{round(improvement)}% lower MAE" in path.read_text(), (
+            f"{name} must state XGBoost's margin over naive as {round(improvement)}% lower MAE"
+        )
 
 
 def test_autumn_percentage_gain_is_derived_from_the_csv():
-    """The '-8.7%' Phase 24 claim must follow from the two MAEs."""
+    """The Phase 24 percentage gain must follow from the two MAEs."""
     _, rows = load_csv(REPO_ROOT / "outputs" / "reports" / "phase24_autumn_comparison.csv")
     mae = {r["Model"]: float(r["MAE"]) for r in rows}
     gain = (mae["XGBoost + is_autumn"] - mae["XGBoost"]) / mae["XGBoost"] * 100
-    assert round(gain, 1) == -8.7, f"the '-8.7%' claim no longer holds: computed {gain:.2f}%"
+    assert round(gain, 1) == -8.1, f"the '-8.1%' claim no longer holds: computed {gain:.2f}%"
     for name, path in existing_documents():
-        assert "8.7" in path.read_text(), f"{name} does not state the autumn gain"
+        assert "-8.1%" in path.read_text(), f"{name} does not state the autumn gain (-8.1%)"
 
 
 def test_november_effect_prose_matches_the_csv():
@@ -385,17 +395,21 @@ def test_november_effect_prose_matches_the_csv():
     november = by_month[11]
     others = [r for m, r in by_month.items() if m != 11]
 
-    assert round(float(november["Mean_OTP"]), 1) == 87.8
+    assert round(float(november["Mean_OTP"]), 1) == 88.1
     rest = sum(float(r["Mean_OTP"]) for r in others) / len(others)
-    assert round(rest, 1) == 96.2
-    assert round(rest - float(november["Mean_OTP"]), 1) == 8.4
-    assert round(float(november["Std_OTP"]), 1) == 4.8
+    assert round(rest, 1) == 96.3
+    assert round(rest - float(november["Mean_OTP"]), 1) == 8.2
+    assert round(float(november["Std_OTP"]), 1) == 4.9
+    for name, path in existing_documents():
+        text = path.read_text()
+        for stated in ("88.1%", "96.3%", "8.2-point", "4.9 points"):
+            assert stated in text, f"{name} must state the November effect as {stated!r}"
 
     # The "worst month in N of M years" claim: the denominator is the number of
     # Novembers in the series, not the number of calendar years the series spans.
     worst = int(november["years_worst"])
     novembers = int(november["N"])
-    assert worst == 19
+    assert worst == 20
     for name, path in existing_documents():
         text = path.read_text()
         pattern = rf"\b{worst} of (?:the )?{novembers}\b"

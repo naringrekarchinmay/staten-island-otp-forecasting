@@ -1,22 +1,22 @@
 Feature,MeanAbsSHAP
-Month_Number,0.015167378
-Delay_Rate,0.0119270105
-Year,0.0028913605
-OTP_Lag_1,0.002214263
-OTP_Lag_2,0.0018871172
-OTP_Rolling_6,0.0018608293
-OTP_Lag_3,0.0018002666
-Delayed_Trains_Rolling_3,0.0016354267
-Delayed Trains,0.0014924214
-OTP_Rolling_3,0.0012114255
-On-Time Trips,0.0012044428
-Delayed_Trains_Lag_1,0.00093343074
-Scheduled Trips,0.00043877593
-Season_Winter,0.00043785843
-Day Time_PM Rush,0.00016672078
-Day Time_AM Rush,0.00011359179
-Season_Spring,8.0107646e-05
-Day Time_Weekday,3.862094e-05
-Season_Summer,3.058033e-05
+Month_Number,0.014981879
+Delay_Rate,0.011664655
+Year,0.0025663471
+OTP_Lag_1,0.002269996
+OTP_Lag_3,0.0020190177
+OTP_Rolling_6,0.0019191984
+Delayed_Trains_Rolling_3,0.0018318278
+OTP_Lag_2,0.0017693728
+Delayed Trains,0.0015944745
+On-Time Trips,0.0012702094
+OTP_Rolling_3,0.0008745969
+Delayed_Trains_Lag_1,0.0007052752
+Scheduled Trips,0.00039222502
+Season_Summer,0.00018566768
+Day Time_PM Rush,0.0001811279
+Season_Winter,0.00013880858
+Day Time_AM Rush,5.6236626e-05
+Season_Spring,2.0793605e-05
+Day Time_Weekday,9.782113e-06
 Quarter,0.0
 Day Time_Weekend,0.0

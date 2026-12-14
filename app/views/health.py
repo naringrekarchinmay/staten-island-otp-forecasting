@@ -5,10 +5,11 @@ from shared import data
 from shared.charts import base_layout, threshold_90
 
 breadcrumb("SYSTEM HEALTH", prev=("views/home.py", "01 Home"), nxt=("views/trends.py", "03 OTP Trends"))
-page_header("02", "System Health", "How Are We Doing?",
-            "Current system performance across 246 months of 7-Day service data.")
-
 df7 = data.seven_day(data.load_clean()).copy()
+
+page_header("02", "System Health", "How Are We Doing?",
+            f"Current system performance across {len(df7)} months of 7-Day service data.")
+
 otp = df7.set_index("Month")["On-Time Performance"]
 
 recent12 = otp.tail(12).mean()

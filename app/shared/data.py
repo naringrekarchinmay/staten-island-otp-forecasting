@@ -7,8 +7,8 @@ import streamlit as st
 ROOT = Path(__file__).resolve().parents[2]
 
 # Phase 15 residual bounds (percentage points), from outputs/reports/phase15_prediction_interval_summary.csv
-PI80 = (-3.0296, 3.2960)
-PI90 = (-3.8730, 4.0214)
+PI80 = (-2.6618, 3.5191)
+PI90 = (-4.1132, 4.2441)
 
 @st.cache_data
 def load_features():

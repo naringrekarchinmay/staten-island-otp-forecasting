@@ -8,36 +8,36 @@
 
 The MTA publishes Staten Island Railway on-time performance every month, but only as history: what already happened, never what is coming. This project forecasts next month's OTP from twenty years of that data, then wraps the forecast in intervals that say how wrong it is likely to be.
 
-The headline finding is a negative one, and that is the interesting part. Across 119 rolling one-step-ahead forecasts, XGBoost, SARIMA, and Prophet are statistically indistinguishable, and all three beat the naive and moving-average baselines by about 30%. An earlier single six-month hold-out had shown XGBoost winning by 18.7%, but that margin did not survive: it reversed to a loss once five more months of data arrived. One short window was too small to rank the models. Rolling-origin evaluation with paired significance tests is what makes the comparison trustworthy.
+The headline finding is a negative one, and that is the interesting part. Across 124 rolling one-step-ahead forecasts, XGBoost, SARIMA, and Prophet land within 0.14 points of each other (MAE 1.37 to 1.51), and no paired test separates XGBoost from the other two. All three have 29% to 35% lower error than the naive forecast, though for XGBoost that gap sits right at the 0.05 significance line. An earlier single six-month hold-out had shown XGBoost winning by 18.7%, but that margin did not survive: it reversed to a loss once five more months of data arrived, and five months after that it flipped back. One short window was too small to rank the models. Rolling-origin evaluation with paired significance tests is what makes the comparison trustworthy.
 
 [![Staten Island Railway OTP dashboard](docs/images/dashboard_home.png)](https://staten-island-otp-forecasting.streamlit.app)
 
 ## Headline Results
 
-Rolling-origin evaluation: at each of 119 months the model sees data up to that month and forecasts the next, so every model performs the same one-step-ahead task. Mean absolute error is in OTP points.
+Rolling-origin evaluation: at each of 124 months the model sees data up to that month and forecasts the next, so every model performs the same one-step-ahead task. Mean absolute error is in OTP points.
 
 <!-- verify: source=outputs/reports/phase22_rolling_origin_summary.csv,outputs/reports/phase22_rolling_origin_paired_vs_xgboost.csv; key=Model; check=MAE:MAE, Paired vs XGBoost:p_value -->
 
 | Model | MAE | Paired vs XGBoost |
 | ----- | --: | ----------------- |
-| SARIMA | **1.37** | tie (p = 0.05) |
-| Prophet | **1.49** | tie (p = 0.69) |
-| XGBoost | **1.52** | reference |
-| Naive | 2.18 | XGBoost better (p = 0.03) |
-| 3-Month moving average | 2.27 | XGBoost better (p = 0.003) |
-| 6-Month moving average | 2.31 | XGBoost better (p = 0.0006) |
+| SARIMA | **1.37** | tie (p = 0.06) |
+| Prophet | **1.50** | tie (p = 0.91) |
+| XGBoost | **1.51** | reference |
+| Naive | 2.12 | XGBoost lower, borderline (p = 0.05) |
+| 3-Month moving average | 2.19 | XGBoost better (p = 0.007) |
+| 6-Month moving average | 2.25 | XGBoost better (p = 0.0007) |
 
-The defensible claim is a three-way tie at the top and a clear gap to the simple baselines, not a single winner. Paired comparisons use the Wilcoxon signed-rank test on errors matched by month; SARIMA's edge over XGBoost sits on the 0.05 boundary and would not survive correction for multiple comparisons.
+The defensible claim is a three-way tie at the top and a consistent gap to the simple baselines, not a single winner. Paired comparisons use the Wilcoxon signed-rank test on errors matched by month. Several of these tests sit near the 0.05 line, and adding the five newest months moved some of them across it in both directions: XGBoost against naive went from p = 0.03 to 0.05, and SARIMA against Prophet (not shown here) from p = 0.08 to 0.04. None of them would survive correction for multiple comparisons, so the results are read as effect sizes rather than as pass or fail at 0.05. What-moved notes: [`outputs/reports/vintage_2026-11_notes.txt`](outputs/reports/vintage_2026-11_notes.txt).
 
 | Metric | Result | How it was measured |
 | ------ | ------ | ------------------- |
-| XGBoost vs naive baseline | ~30% lower MAE (p = 0.03) | 119 rolling one-step-ahead forecasts |
-| Top three models | statistically tied, MAE 1.37 to 1.52 | paired Wilcoxon tests |
-| Cross-validated MAE | 2.11 ± 0.56 | 5 expanding-window folds, 2010 to 2026 |
-| 80% interval coverage | 79.5% observed | residual intervals on CV predictions |
-| 90% interval coverage | 89.7% observed | residual intervals on CV predictions |
+| XGBoost vs naive baseline | 29% lower MAE (p = 0.05, borderline) | 124 rolling one-step-ahead forecasts |
+| Top three models | tied, MAE 1.37 to 1.51 | paired Wilcoxon tests |
+| Cross-validated MAE | 2.08 ± 0.59 | 5 expanding-window folds, 2010 to 2026 |
+| 80% interval coverage | 80.0% (in-sample) | scored on the same CV residuals that set the bounds |
+| 90% interval coverage | 90.0% (in-sample) | scored on the same CV residuals that set the bounds |
 
-Cross-validated error (2.11) is higher than the rolling one-step error because the early folds train on very little history and span the pandemic. Both are reported rather than only the flattering one. Every figure is reproduced from the CSVs in [`outputs/reports/`](outputs/reports) and regenerated by the notebooks and `scripts/rolling_origin_eval.py`.
+Cross-validated error (2.08) is higher than the rolling one-step error because the early folds train on very little history and span the pandemic. Both are reported rather than only the flattering one. Every figure is reproduced from the CSVs in [`outputs/reports/`](outputs/reports) and regenerated by the notebooks and `scripts/rolling_origin_eval.py`.
 
 ![Rolling-origin error over time and error distribution by model](docs/images/phase22_rolling_origin_errors.png)
 
@@ -58,9 +58,9 @@ pip install -r requirements-dev.txt && pytest tests/
 
 ## Limitations
 
-* **Short single windows are unreliable.** The 7-Day series has 246 monthly observations. A single six-month hold-out cannot rank the models: one window put XGBoost first by 18.7%, the next put it third. The rolling-origin evaluation exists for exactly this reason, and any single-window number should be read as illustrative only.
-* **Unstable R².** Across the five expanding-window CV folds, R² averages 0.20 with a standard deviation of 0.33 and is negative in two folds. Point-error metrics (MAE, RMSE) are far more stable than R² on a series this short.
-* **Era dependence.** The model is most trustworthy where training history is long and conditions resemble the recent past. Fold 1 (MAE 2.76) and fold 5 (MAE 1.29) differ by more than a factor of two.
+* **Short single windows are unreliable.** The 7-Day series has 251 monthly observations. A single six-month hold-out cannot rank the models: one window put XGBoost first by 18.7%, the next put it third, and the one after that put it first again. The rolling-origin evaluation exists for exactly this reason, and any single-window number should be read as illustrative only.
+* **Unstable R².** Across the five expanding-window CV folds, R² averages 0.17 with a standard deviation of 0.24 and is negative in one fold. Point-error metrics (MAE, RMSE) are far more stable than R² on a series this short.
+* **Era dependence.** The model is most trustworthy where training history is long and conditions resemble the recent past. Fold 1 (MAE 2.69) and fold 5 (MAE 1.36) differ by nearly a factor of two.
 * **External drivers add no measurable value at monthly granularity.** Incidents, maintenance, and ridership are not in the feature set. Weather was added and tested (Phase 23) and did not help: even with oracle foreknowledge, monthly snowfall does not explain the OTP the model misses, because high-snow months do not consistently have poor OTP. February 2026's drop to 94% is real but not predictable from monthly weather, even in hindsight. Storm-level daily weather remains untested.
 * **Intervals are one-step.** The calibrated 80% and 90% intervals apply to the one-month-ahead forecast. Multi-month forecasts feed predictions back as inputs, so error compounds with horizon and the plotted band understates uncertainty in later months.
 * **One line, one metric.** Results are specific to the SIR 7-Day OTP (without boat) series and should be revalidated before being applied to other lines or reliability measures.
@@ -256,7 +256,7 @@ Used as an additional forecasting baseline designed for time-series data with tr
 
 ## Data
 
-Monthly Staten Island Railway on-time performance is published by the MTA. The same series is available programmatically as the data.ny.gov Socrata dataset [`fccm-griq`](https://data.ny.gov/d/fccm-griq), which is the source of the copy committed here. It covers **2006-01 through 2026-06**: 1,230 rows across five Day Time categories, of which 246 are the 7-Day series used as the modelling target.
+Monthly Staten Island Railway on-time performance is published by the MTA. The same series is available programmatically as the data.ny.gov Socrata dataset [`fccm-griq`](https://data.ny.gov/d/fccm-griq), which is the source of the copy committed here. It covers **2006-01 through 2026-11** (retrieved 2026-12-14): 1,255 rows across five Day Time categories, of which 251 are the 7-Day series used as the modelling target.
 
 The dataset is committed rather than fetched at runtime, so the dashboard and notebooks are reproducible without network access. To refresh it, run `python scripts/fetch_mta_data.py` (which pulls the latest months from the API into the same workbook the notebooks read) and re-run notebooks 01 to 09 in order, since every downstream artifact depends on the cleaned data and feature table. Automating that refresh is listed under Future Work.
 
@@ -332,8 +332,8 @@ To avoid data leakage, XGBoost was retrained using only data available before th
 
 ### Phase 13 Test Setup
 
-* Training data: through December 2025
-* Test period: January to June 2026 (six months)
+* Training data: through May 2026
+* Test period: June to November 2026 (six months)
 * Target: 7-Day On-Time Performance (without boat)
 
 ### Phase 13 Results
@@ -342,18 +342,18 @@ To avoid data leakage, XGBoost was retrained using only data available before th
 
 | Model                  |    MAE |   RMSE |      R² |   MAPE |
 | ---------------------- | -----: | -----: | ------: | -----: |
-| Prophet                | 1.2190 | 1.6974 | -0.0535 | 1.2718 |
-| 3-Month Moving Average | 1.2611 | 1.4498 |  0.2314 | 1.2959 |
-| XGBoost Fair           | 1.6456 | 1.8820 | -0.2952 | 1.6997 |
-| 6-Month Moving Average | 1.6917 | 1.8781 | -0.2898 | 1.7409 |
-| SARIMA                 | 1.7384 | 2.3847 | -1.0795 | 1.8175 |
-| Naive Baseline         | 1.8667 | 2.3812 | -1.0733 | 1.9190 |
+| XGBoost Fair           | 0.9837 | 1.4838 |  0.2724 | 0.9995 |
+| 3-Month Moving Average | 1.1000 | 1.9349 | -0.2374 | 1.1548 |
+| Naive Baseline         | 1.2500 | 2.0079 | -0.3325 | 1.3075 |
+| 6-Month Moving Average | 1.4722 | 2.0703 | -0.4166 | 1.5308 |
+| SARIMA                 | 2.1413 | 2.8293 | -1.6458 | 2.2166 |
+| Prophet                | 2.3016 | 2.8497 | -1.6841 | 2.3772 |
 
 ### Phase 13 Finding
 
-This is a single six-month hold-out, and it is not a reliable ranking. On an earlier window (August 2025 to January 2026) XGBoost had the lowest MAE and led the best baseline by 18.7%. Five months of new data later, this window puts XGBoost third and Prophet first. Nothing about the models changed; the window did.
+This is a single six-month hold-out, and it is not a reliable ranking. The same protocol has now been run on three data vintages. On an earlier window (August 2025 to January 2026) XGBoost had the lowest MAE and led the best baseline by 18.7%. Five months later (January to June 2026) it was third and Prophet first. On the current window (June to November 2026) XGBoost is first again and Prophet last. Nothing about the models changed; the window did.
 
-The window also contains February 2026, when a snowstorm cut OTP to 94%. XGBoost missed the drop (it has no weather inputs) and then carried February forward through its lag features into an over-low March forecast, so a single external shock cost it two of its six test months.
+What is in each window decides the ranking. The January to June 2026 window contained the February snowstorm, which XGBoost missed and then carried forward through its lag features. The current window is mostly calm summer months near 98% OTP, which favour forecasts that track recent values, and it ends with the November 2026 dip to 93.9%.
 
 The lesson is that six points cannot separate six models. Phase 22 replaces this with a rolling-origin evaluation, which is the comparison to trust.
 
@@ -361,20 +361,20 @@ The lesson is that six points cannot separate six models. Phase 22 replaces this
 
 ## Phase 22: Rolling-Origin Evaluation
 
-The single hold-out of Phase 13 proved fragile, so this phase evaluates every model the same way over many origins. At each of 119 months (a ten-year minimum training history and up), each model sees on-time performance up to that month and forecasts the next. Every model performs the identical one-step-ahead task, which removes a horizon mismatch in the Phase 13 setup where SARIMA and Prophet forecast six months blind while the other models advanced on true history.
+The single hold-out of Phase 13 proved fragile, so this phase evaluates every model the same way over many origins. At each of 124 months (a ten-year minimum training history and up), each model sees on-time performance up to that month and forecasts the next. Every model performs the identical one-step-ahead task, which removes a horizon mismatch in the Phase 13 setup where SARIMA and Prophet forecast six months blind while the other models advanced on true history.
 
 <!-- verify: source=outputs/reports/phase22_rolling_origin_summary.csv,outputs/reports/phase22_rolling_origin_paired_vs_xgboost.csv; key=Model; check=MAE:MAE, RMSE:RMSE, Median AE:MedianAE, Paired vs XGBoost:p_value -->
 
 | Model                  |  MAE |  RMSE | Median AE | Paired vs XGBoost |
 | ---------------------- | ---: | ----: | --------: | ----------------- |
-| SARIMA                 | 1.37 | 1.85 |      0.96 | tie (p = 0.05)    |
-| Prophet                | 1.49 | 2.04 |      1.13 | tie (p = 0.69)    |
-| XGBoost                | 1.52 | 2.01 |      1.33 | reference         |
-| Naive                  | 2.18 | 3.22 |      1.30 | worse (p = 0.03)  |
-| 3-Month Moving Average | 2.27 | 3.35 |      1.37 | worse (p = 0.003) |
-| 6-Month Moving Average | 2.31 | 3.34 |      1.57 | worse (p = 0.0006)|
+| SARIMA                 | 1.37 | 1.85 |      0.94 | tie (p = 0.06)       |
+| Prophet                | 1.50 | 2.04 |      1.13 | tie (p = 0.91)       |
+| XGBoost                | 1.51 | 2.00 |      1.31 | reference            |
+| Naive                  | 2.12 | 3.16 |      1.20 | borderline (p = 0.05)|
+| 3-Month Moving Average | 2.19 | 3.29 |      1.33 | worse (p = 0.007)    |
+| 6-Month Moving Average | 2.25 | 3.28 |      1.49 | worse (p = 0.0007)   |
 
-Paired comparisons use the Wilcoxon signed-rank test on absolute errors matched by month. XGBoost, SARIMA, and Prophet are statistically indistinguishable: Prophet's difference from XGBoost is far from significant, and SARIMA's sits on the 0.05 boundary and would not survive correction for the five comparisons. All three beat the naive and moving-average baselines with clear significance. XGBoost's error distribution also has the shortest tail of the three (maximum absolute error 10.2 points against 13 to 15 for the simple baselines), so it avoids the worst misses even where its median is not lowest.
+Paired comparisons use the Wilcoxon signed-rank test on absolute errors matched by month. XGBoost, SARIMA, and Prophet are close: Prophet's difference from XGBoost is far from significant, and SARIMA's (p = 0.06) would not survive correction for the five comparisons. All three clearly beat the moving-average baselines. Against the naive forecast the MAE gap is as large, but XGBoost's test is borderline (p = 0.05). It was p = 0.03 before the five newest months were added; most of the change is October 2026, when every model expected the usual autumn dip and OTP stayed at 98.6%. The three top models also avoid the simple baselines' worst misses: their maximum absolute errors are 7.8 to 10.2 points against 13.2 to 15.2.
 
 Reproduce with `python scripts/rolling_origin_eval.py` (or `--report-only` to rebuild the tables and figure from saved predictions).
 
@@ -382,7 +382,7 @@ Reproduce with `python scripts/rolling_origin_eval.py` (or `--report-only` to re
 
 ## Phase 23: Weather Features (Negative Result)
 
-February 2026 was a real disruption: a snowstorm dropped 30 cm of snow and OTP fell to 94%. That motivated a controlled test of whether monthly weather (snowfall, precipitation, temperature, wind, from the Open-Meteo archive) improves the forecast. Two variants are compared against the base model on the same 119 rolling origins, paired by month:
+February 2026 was a real disruption: a snowstorm dropped 30 cm of snow and OTP fell to 94%. That motivated a controlled test of whether monthly weather (snowfall, precipitation, temperature, wind, from the Open-Meteo archive) improves the forecast. Two variants are compared against the base model on the same 124 rolling origins, paired by month:
 
 - **operational**: the feature month's weather, known when the forecast is made (a real forecast input).
 - **oracle**: the target month's weather, assuming foreknowledge (not a forecast; it measures how much of the missed OTP weather could explain at all).
@@ -391,13 +391,15 @@ February 2026 was a real disruption: a snowstorm dropped 30 cm of snow and OTP f
 
 | Model | MAE | vs base | Wilcoxon p |
 | ----- | --: | ------: | ---------: |
-| XGBoost (base) | 1.523 | reference | reference |
-| XGBoost + weather (oracle) | 1.596 | +0.073 worse | 0.87 |
-| XGBoost + weather (operational) | 1.762 | +0.239 worse | 0.22 |
+| XGBoost (base) | 1.506 | reference | reference |
+| XGBoost + weather (oracle) | 1.579 | +0.073 worse | 0.81 |
+| XGBoost + weather (operational) | 1.713 | +0.207 worse | 0.51 |
 
-Weather does not help. Both variants are slightly worse than the base, neither significantly. Restricting to the 13 heaviest-snow months (over 15 cm) does not rescue it: the oracle beats the base on only 6 of the 13. High-snow months do not consistently have poor OTP; March 2018 had 59 cm and was forecast well without any weather input.
+Weather does not help. Both variants are slightly worse than the base, neither significantly. Restricting to the 13 heaviest-snow months (over 15 cm) does not rescue it: the oracle beats the base on only 7 of the 13. High-snow months do not consistently have poor OTP; March 2018 had 59 cm and was forecast well without any weather input.
 
 The oracle result is the informative one. Even with perfect foreknowledge of the weather, monthly aggregates do not explain the OTP the base model misses. SHAP on the oracle model shows why the added columns are not merely ignored but actively unhelpful: they absorb about 20% of in-sample attribution, yet `total_snowfall_cm` ranks 23rd of 25 features and the weather attribution lands mostly on temperature and precipitation, which are seasonal proxies already captured by month and season. The model fits weather in-sample and fails to generalize, the signature of overfitting on a short window, which is exactly why the model is judged by the rolling-origin test rather than its feature-importance chart.
+
+Open-Meteo revised its weather history between the 2026-08 and 2026-12 pulls (small changes, up to 0.04 C in monthly mean temperature). On the 119 origins both pulls share, the conclusion is the same with either version.
 
 The honest conclusion is that monthly weather is not a useful predictor of next-month OTP for this line. Whether storm-level daily weather aligned to specific service days would help is a different question this monthly design cannot answer, and is left as future work. Reproduce with `python -m scripts.weather_experiment`.
 
@@ -405,17 +407,17 @@ The honest conclusion is that monthly weather is not a useful predictor of next-
 
 ## Phase 24: The Autumn Effect
 
-The weather null led to a better question. If snow is not where the OTP variation is, where is it? In the calendar. November is by far the worst month on the line: mean OTP 87.8% against 96.2% for the rest of the year, an 8.4-point gap, and it is the worst month of its year in 19 of the 20 Novembers on record. The effect is stable, with no time trend, and is consistent with the autumn slippery-rail season (fallen leaves crushed on the rails), plus occasional November storms such as Hurricane Sandy's aftermath in 2012 (74.4%).
+The weather null led to a better question. If snow is not where the OTP variation is, where is it? In the calendar. November is by far the worst month on the line: mean OTP 88.1% against 96.3% for the rest of the year, an 8.2-point gap, and it is the worst month of its year in 20 of the 21 Novembers on record. The effect is stable, with no time trend, and is consistent with the autumn slippery-rail season (fallen leaves crushed on the rails), plus occasional November storms such as Hurricane Sandy's aftermath in 2012 (74.4%).
 
-`Month_Number` is already the base model's top feature, so this phase tests whether making the autumn regime explicit adds anything. An `is_autumn` flag (the target month is October or November) is a calendar feature, known at forecast time, so it is leakage-free. Compared on the same 119 rolling origins, paired by month:
+`Month_Number` is already the base model's top feature, so this phase tests whether making the autumn regime explicit adds anything. An `is_autumn` flag (the target month is October or November) is a calendar feature, known at forecast time, so it is leakage-free. Compared on the same 124 rolling origins, paired by month:
 
 <!-- verify: source=outputs/reports/phase24_autumn_comparison.csv; key=Model; check=MAE:MAE, vs base:MeanAE_Diff, Wilcoxon p:p_value -->
 
 | Model | MAE | vs base | Wilcoxon p |
 | ----- | --: | ------: | ---------: |
-| XGBoost + is_autumn | **1.390** | -0.133 (-8.7%) | **0.007** |
-| XGBoost + is_november | 1.396 | -0.126 | 0.038 |
-| XGBoost (base) | 1.523 | reference | reference |
+| XGBoost + is_autumn | **1.383** | -0.122 (-8.1%) | **0.013** |
+| XGBoost + is_november | 1.383 | -0.123 | 0.052 |
+| XGBoost (base) | 1.506 | reference | reference |
 
 The autumn flag is a real, significant improvement, and unlike weather it survives a correction for the two features tried. But the mechanism is not what it first appears. Decomposing the gain by target month:
 
@@ -423,10 +425,10 @@ The autumn flag is a real, significant improvement, and unlike weather it surviv
 
 | Target months | base MAE | + is_autumn MAE | mean gain |
 | ------------- | -------: | --------------: | --------: |
-| Autumn (Oct/Nov), 20 origins | 2.563 | 2.583 | -0.020 |
-| Rest of the year, 99 origins | 1.312 | 1.149 | +0.163 |
+| Autumn (Oct/Nov), 21 origins | 2.587 | 2.616 | -0.029 |
+| Rest of the year, 103 origins | 1.285 | 1.132 | +0.153 |
 
-The improvement comes entirely from the non-autumn months. November itself stays just as hard to predict. What the flag does is let the depth-limited tree isolate the anomalous autumn regime cleanly, so those months stop contaminating the fit for the other eleven. It is a regime-quarantine effect, not a way of forecasting the autumn slump, which remains intrinsically noisy (November OTP standard deviation 4.8 points against 2.2 for other months).
+The improvement comes entirely from the non-autumn months. November itself stays just as hard to predict. What the flag does is let the depth-limited tree isolate the anomalous autumn regime cleanly, so those months stop contaminating the fit for the other eleven. It is a regime-quarantine effect, not a way of forecasting the autumn slump, which remains intrinsically noisy (November OTP standard deviation 4.9 points against 2.2 for other months).
 
 This flag is not adopted into the base model, which stays frozen for the paper's headline comparison. It is recorded here as a validated, leakage-free feature. Reproduce with `python -m scripts.autumn_experiment`.
 
@@ -444,10 +446,10 @@ Instead of relying on only one train-test split, the model was evaluated across 
 
 | Metric       |   Value |
 | ------------ | ------: |
-| Average MAE  |  2.1111 |
-| Average RMSE |  2.8295 |
-| Average R²   |  0.1955 |
-| Average MAPE | 2.2619% |
+| Average MAE  |  2.0816 |
+| Average RMSE |  2.8365 |
+| Average R²   |  0.1712 |
+| Average MAPE | 2.2321% |
 
 ### Phase 14 Fold Results
 
@@ -455,17 +457,17 @@ Instead of relying on only one train-test split, the model was evaluated across 
 
 | Fold | Test Period        |    MAE |   RMSE |      R² |    MAPE |
 | ---: | ------------------ | -----: | -----: | ------: | ------: |
-|    1 | 2010-04 to 2013-06 | 2.7560 | 4.4019 | -0.0803 | 3.1025% |
-|    2 | 2013-07 to 2016-09 | 2.4826 | 2.9750 |  0.2455 | 2.6427% |
-|    3 | 2016-10 to 2019-12 | 2.1059 | 2.5144 |  0.5046 | 2.2073% |
-|    4 | 2020-01 to 2023-03 | 1.9204 | 2.1939 | -0.2112 | 1.9729% |
-|    5 | 2023-04 to 2026-06 | 1.2905 | 2.0623 |  0.5191 | 1.3843% |
+|    1 | 2010-04 to 2013-07 | 2.6887 | 4.3465 | -0.0754 | 3.0266% |
+|    2 | 2013-08 to 2016-11 | 2.5706 | 3.0865 |  0.3653 | 2.7608% |
+|    3 | 2016-12 to 2020-03 | 2.1900 | 2.7178 |  0.0308 | 2.2716% |
+|    4 | 2020-04 to 2023-07 | 1.6037 | 1.8853 |  0.0463 | 1.6520% |
+|    5 | 2023-08 to 2026-11 | 1.3550 | 2.1463 |  0.4888 | 1.4497% |
 
 ### Phase 14 Finding
 
 The model generally performed better as more historical training data became available.
 
-Fold 5, which used the largest and most recent training window, achieved the best performance with an MAE of **1.2905** and an R² of **0.5191**.
+Fold 5, which used the largest and most recent training window, achieved the best performance with an MAE of **1.3550** and an R² of **0.4888**.
 
 This suggests that the XGBoost model benefits from longer historical training windows and may become more reliable as additional monthly OTP data is added.
 
@@ -496,14 +498,14 @@ Prediction intervals were created using residual percentiles:
 
 | Interval                | Expected Coverage | Actual Coverage | Average Interval Width |
 | ----------------------- | ----------------: | --------------: | ---------------------: |
-| 80% Prediction Interval |               80% |          79.49% |      6.1501 OTP points |
-| 90% Prediction Interval |               90% |          89.74% |      7.4622 OTP points |
+| 80% Prediction Interval |               80% |          80.00% |      5.8714 OTP points |
+| 90% Prediction Interval |               90% |          90.00% |      7.7376 OTP points |
 
 ### Phase 15 Finding
 
-The prediction intervals were well calibrated.
+The 80% interval captured **80.00%** of actual OTP values, and the 90% interval captured **90.00%**.
 
-The 80% interval captured **79.49%** of actual OTP values, and the 90% interval captured **89.74%** of actual OTP values. These observed coverage rates are very close to the expected coverage levels.
+These coverage rates are in-sample. The bounds are percentiles of the cross-validation residuals, and coverage is scored on those same residuals, so it lands near the nominal level by construction. It confirms the intervals were built correctly, not that they are calibrated on months they have not seen. An out-of-sample check (bounds set from earlier residuals, scored on later months) has not been done yet.
 
 This improves the project by moving beyond point forecasting and adding uncertainty estimation, which is useful for operational decision-making.
 
@@ -691,7 +693,7 @@ Launch the dashboard from the project root:
 streamlit run app/streamlit_app.py
 ```
 
-Note on data range: the raw data extends through 2026-06, but the feature table ends at 2026-05 because the target `Next_Month_OTP` is created by shifting OTP one month back, which drops the final month from the supervised dataset.
+Note on data range: the raw data extends through 2026-11, but the feature table ends at 2026-10 because the target `Next_Month_OTP` is created by shifting OTP one month back, which drops the final month from the supervised dataset.
 
 ---
 

@@ -8,7 +8,7 @@ or tuning on this series, match the Phase 22 models on the same task?
 Setup
 - Models: Chronos-Bolt small (amazon/chronos-bolt-small) and Chronos-2
   (amazon/chronos-2), both run on CPU.
-- Task: identical to Phase 22. 119 rolling origins; at each origin the model
+- Task: identical to Phase 22. 124 rolling origins (2026-11 vintage); at each origin the model
   sees 7-Day OTP up to and including month t and forecasts t+1. Point forecast
   is the median; the 10th and 90th percentiles give an 80% interval.
 - Comparison: the frozen Phase 22 predictions are read from
@@ -20,25 +20,27 @@ Setup
 Results (outputs/reports/phase25_foundation_comparison.csv)
 
   Model                 MAE    vs XGBoost         vs SARIMA
-  Chronos-2             1.236  -0.286, p=0.002    -0.136, p=0.066
-  Chronos-Bolt (small)  1.239  -0.283, p=0.002    -0.133, p=0.216
-  SARIMA                1.372  -0.150, p=0.049    reference
-  Prophet               1.488  -0.034, p=0.693    +0.116, p=0.085
-  XGBoost               1.523  reference          +0.150, p=0.049
+  Chronos-2             1.231  -0.275, p=0.002    -0.137, p=0.063
+  Chronos-Bolt (small)  1.244  -0.262, p=0.004    -0.124, p=0.278
+  SARIMA                1.368  -0.138, p=0.063    reference
+  Prophet               1.496  -0.010, p=0.907    +0.128, p=0.042
+  XGBoost               1.506  reference          +0.138, p=0.063
 
 80% intervals (outputs/reports/phase25_foundation_coverage.csv)
-  Chronos-Bolt (small): 78.2% coverage, mean width 3.85 points
-  Chronos-2:            76.5% coverage, mean width 3.78 points
+  Chronos-Bolt (small): 77.4% coverage, mean width 3.83 points
+  Chronos-2:            75.8% coverage, mean width 3.76 points
 
 Reading
-1. Both foundation models have the lowest MAE of any model tested, about 19%
-   below XGBoost and 10% below SARIMA, with no feature engineering or fitting.
-2. Their advantage over XGBoost is significant (p about 0.002). Their
-   advantage over SARIMA is not (p = 0.07 and 0.22). The defensible claim is
+1. Both foundation models have the lowest MAE of any model tested, 17 to 18%
+   below XGBoost and 9 to 10% below SARIMA, with no feature engineering or fitting.
+2. Their advantage over XGBoost is significant (p = 0.002 and 0.004). Their
+   advantage over SARIMA is not (p = 0.06 and 0.28). The defensible claim is
    that zero-shot foundation models join the top group and match the best
    classical model. They do not clearly beat it.
-3. Their 80% intervals are close to calibrated (76-78% observed) without the
-   residual-based calibration Phase 15 needed.
+3. Their 80% intervals cover 76-77% of actuals out of sample: each interval
+   is made before its month is seen. Phase 15's 80% figure for XGBoost is
+   in-sample (scored on the residuals that set its bounds), so the two are not
+   directly comparable.
 
 Caveats
 - Training-data overlap is possible. Chronos models are pretrained on large
@@ -48,5 +50,7 @@ Caveats
   Metro-North, subway) would show whether the result generalizes.
 - Wins (share of origins where a model had the lowest error) are spread out:
   no model wins more than 17% of months.
+- Updated 2026-12-14 for the 2026-11 vintage. The 2026-06 version of this
+  note is in outputs/reports/vintages/2026-06/.
 
 Contributed by Ajay Sharma.
