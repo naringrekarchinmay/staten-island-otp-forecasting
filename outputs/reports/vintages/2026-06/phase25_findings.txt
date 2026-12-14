@@ -1,0 +1,52 @@
+Phase 25: zero-shot time-series foundation models
+=================================================
+
+Question
+Can a pretrained forecasting model, given only the OTP history and no training
+or tuning on this series, match the Phase 22 models on the same task?
+
+Setup
+- Models: Chronos-Bolt small (amazon/chronos-bolt-small) and Chronos-2
+  (amazon/chronos-2), both run on CPU.
+- Task: identical to Phase 22. 119 rolling origins; at each origin the model
+  sees 7-Day OTP up to and including month t and forecasts t+1. Point forecast
+  is the median; the 10th and 90th percentiles give an 80% interval.
+- Comparison: the frozen Phase 22 predictions are read from
+  outputs/predictions/phase22_rolling_origin_predictions.csv, not re-run.
+  Paired Wilcoxon signed-rank tests on absolute errors matched by month.
+- Script: scripts/foundation_model_experiment.py
+  (--report-only rebuilds the tables and figure from saved predictions).
+
+Results (outputs/reports/phase25_foundation_comparison.csv)
+
+  Model                 MAE    vs XGBoost         vs SARIMA
+  Chronos-2             1.236  -0.286, p=0.002    -0.136, p=0.066
+  Chronos-Bolt (small)  1.239  -0.283, p=0.002    -0.133, p=0.216
+  SARIMA                1.372  -0.150, p=0.049    reference
+  Prophet               1.488  -0.034, p=0.693    +0.116, p=0.085
+  XGBoost               1.523  reference          +0.150, p=0.049
+
+80% intervals (outputs/reports/phase25_foundation_coverage.csv)
+  Chronos-Bolt (small): 78.2% coverage, mean width 3.85 points
+  Chronos-2:            76.5% coverage, mean width 3.78 points
+
+Reading
+1. Both foundation models have the lowest MAE of any model tested, about 19%
+   below XGBoost and 10% below SARIMA, with no feature engineering or fitting.
+2. Their advantage over XGBoost is significant (p about 0.002). Their
+   advantage over SARIMA is not (p = 0.07 and 0.22). The defensible claim is
+   that zero-shot foundation models join the top group and match the best
+   classical model. They do not clearly beat it.
+3. Their 80% intervals are close to calibrated (76-78% observed) without the
+   residual-based calibration Phase 15 needed.
+
+Caveats
+- Training-data overlap is possible. Chronos models are pretrained on large
+  public time-series collections. We found no sign that MTA OTP series are
+  among them, but this cannot be ruled out, and it would flatter the result.
+- One series, one horizon. The same check on other MTA lines (LIRR,
+  Metro-North, subway) would show whether the result generalizes.
+- Wins (share of origins where a model had the lowest error) are spread out:
+  no model wins more than 17% of months.
+
+Contributed by Ajay Sharma.
