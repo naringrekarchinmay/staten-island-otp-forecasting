@@ -33,7 +33,7 @@ PREDICTION_DIR = ROOT / "outputs/predictions"
 PHASE22_PREDICTIONS = PREDICTION_DIR / "phase22_rolling_origin_predictions.csv"
 FIGURE = ROOT / "outputs/figures/phase25_foundation_errors.png"
 
-# Hugging Face checkpoints; both run on CPU in a few seconds for 119 origins.
+# Hugging Face checkpoints; both run on CPU in under a minute for all origins.
 FOUNDATION_MODELS = {
     "Chronos-Bolt (small)": "amazon/chronos-bolt-small",
     "Chronos-2": "amazon/chronos-2",
@@ -146,7 +146,7 @@ def main() -> None:
     coverage.to_csv(REPORT_DIR / "phase25_foundation_coverage.csv", index=False)
     plot_results(predictions, FIGURE)
 
-    print("\n=== Rolling-origin comparison (119 one-step forecasts) ===")
+    print(f"\n=== Rolling-origin comparison ({predictions['target_month'].nunique()} one-step forecasts) ===")
     print(summary.to_string(index=False))
     print("\n=== Foundation-model 80% intervals ===")
     print(coverage.to_string(index=False))

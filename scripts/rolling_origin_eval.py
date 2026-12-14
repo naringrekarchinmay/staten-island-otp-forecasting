@@ -214,6 +214,11 @@ def run(min_train: int = DEFAULT_MIN_TRAIN, skip_slow: bool = False) -> pd.DataF
     return pd.DataFrame(records)
 
 
+def distribution_title(predictions: pd.DataFrame) -> str:
+    """Title for the error-distribution panel, counting the origins actually scored."""
+    return f"Distribution of absolute errors across {predictions['target_month'].nunique()} origins"
+
+
 def plot_results(predictions: pd.DataFrame, path: Path) -> None:
     """Rolling error over time, and the spread of errors per model."""
     import matplotlib.pyplot as plt
@@ -235,7 +240,7 @@ def plot_results(predictions: pd.DataFrame, path: Path) -> None:
 
     bottom.boxplot([pivot[m].dropna() for m in order], tick_labels=list(order),
                    showfliers=True)
-    bottom.set_title("Distribution of absolute errors across 119 origins")
+    bottom.set_title(distribution_title(predictions))
     bottom.set_ylabel("Absolute error (OTP points)")
     bottom.grid(alpha=0.3, axis="y")
 

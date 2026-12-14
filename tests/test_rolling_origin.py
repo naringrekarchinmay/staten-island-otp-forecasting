@@ -149,3 +149,18 @@ class TestPairedComparison:
         from scripts.rolling_origin_eval import paired_comparison
         preds = self._preds([1.0] * 12, [2.0] * 12)
         assert "Ref" not in list(paired_comparison(preds, reference="Ref")["Model"])
+
+
+class TestFigureTitle:
+    """The error-distribution title states the real origin count, not a typed 119."""
+
+    def test_counts_distinct_target_months(self):
+        from scripts.rolling_origin_eval import distribution_title
+
+        months = pd.date_range("2020-01-01", periods=7, freq="MS")
+        preds = pd.DataFrame({
+            "target_month": list(months) * 2,
+            "model": ["A"] * 7 + ["B"] * 7,
+            "actual": 1.0, "predicted": 1.0,
+        })
+        assert distribution_title(preds) == "Distribution of absolute errors across 7 origins"

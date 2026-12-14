@@ -150,7 +150,7 @@ def main() -> None:
 
     plot_results(predictions, FIGURE)
 
-    print("\n=== Overall (119 origins) ===")
+    print(f"\n=== Overall ({predictions['target_month'].nunique()} origins) ===")
     print(overall.to_string(index=False))
     print(f"\n=== Shock months only (snowfall > {SHOCK_THRESHOLD_CM:.0f} cm target, "
           f"n = {shock_preds['target_month'].nunique()}) ===")

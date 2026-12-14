@@ -152,7 +152,7 @@ def main() -> None:
     november_effect().to_csv(REPORT_DIR / "phase24_november_effect.csv", index=False)
     plot_results(predictions, FIGURE)
 
-    print("\n=== Overall (119 origins) ===")
+    print(f"\n=== Overall ({predictions['target_month'].nunique()} origins) ===")
     print(summary.to_string(index=False))
     print("\n=== Where the is_autumn gain comes from ===")
     print(breakdown.to_string(index=False))
