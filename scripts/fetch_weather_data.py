@@ -18,6 +18,11 @@ ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
 LATITUDE, LONGITUDE = 40.58, -74.13
 DAILY_VARS = ["snowfall_sum", "precipitation_sum", "temperature_2m_mean",
               "temperature_2m_min", "windspeed_10m_max"]
+# Last day of the MTA data vintage (fccm-griq, retrieved 2026-12-14). The
+# weather table must end where the OTP data ends; tests/test_weather_fetch.py
+# checks both. Change it only as part of a data refresh.
+VINTAGE_END = "2026-11-30"
+
 OUT_CSV = (Path(__file__).resolve().parents[1]
            / "data/raw/staten_island_weather_monthly.csv")
 
@@ -50,7 +55,7 @@ def aggregate_monthly(daily: pd.DataFrame) -> pd.DataFrame:
     return out[["Month"] + WEATHER_COLUMNS]
 
 
-def fetch(start: str = "2006-01-01", end: str = "2026-06-30") -> pd.DataFrame:
+def fetch(start: str = "2006-01-01", end: str = VINTAGE_END) -> pd.DataFrame:
     resp = requests.get(ARCHIVE_URL, params={
         "latitude": LATITUDE, "longitude": LONGITUDE,
         "start_date": start, "end_date": end,
@@ -64,7 +69,7 @@ def fetch(start: str = "2006-01-01", end: str = "2026-06-30") -> pd.DataFrame:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=OUT_CSV)
-    parser.add_argument("--end", default="2026-06-30",
+    parser.add_argument("--end", default=VINTAGE_END,
                         help="freeze date; keep at the MTA data vintage")
     args = parser.parse_args()
     monthly = fetch(end=args.end)

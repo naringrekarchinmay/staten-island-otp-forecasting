@@ -58,3 +58,29 @@ def test_missing_daily_column_raises():
     daily = _daily(["2026-01-01"]).drop(columns=["snowfall_sum"])
     with pytest.raises(ValueError, match="snowfall_sum"):
         aggregate_monthly(daily)
+
+
+# --- The weather table must cover exactly the MTA data vintage ---------------
+# The freeze date used to be typed twice in fetch_weather_data.py, separately
+# from the MTA data, so a data refresh could leave the weather join short.
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+WEATHER_CSV = REPO_ROOT / "data" / "raw" / "staten_island_weather_monthly.csv"
+MTA_XLSX = REPO_ROOT / "data" / "raw" / "MTA_Staten_Island_Railway_On-Time_Performance.xlsx"
+
+
+def test_weather_csv_runs_monthly_from_2006_to_the_vintage_end():
+    from scripts.fetch_weather_data import VINTAGE_END
+
+    months = pd.to_datetime(pd.read_csv(WEATHER_CSV)["Month"])
+    expected = pd.date_range("2006-01-01", pd.Timestamp(VINTAGE_END).to_period("M").to_timestamp(),
+                             freq="MS")
+    assert list(months) == list(expected)
+
+
+def test_vintage_end_is_the_last_month_of_the_mta_data():
+    pytest.importorskip("openpyxl")  # notebooks env only; CI skips
+    from scripts.fetch_weather_data import VINTAGE_END
+
+    mta_last = pd.to_datetime(pd.read_excel(MTA_XLSX)["Month"]).max()
+    assert pd.Timestamp(VINTAGE_END).to_period("M") == mta_last.to_period("M")
