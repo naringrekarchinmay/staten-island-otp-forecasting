@@ -1,0 +1,9 @@
+# Extra dependencies for scripts/foundation_model_experiment.py (Phase 25).
+# Install CPU-only PyTorch first to avoid a multi-GB CUDA download:
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-foundation.txt
+-r requirements-dev.txt
+scipy==1.15.3
+matplotlib==3.10.0
+torch==2.15.0
+chronos-forecasting==2.3.2
