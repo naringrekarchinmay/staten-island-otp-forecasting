@@ -1,0 +1,64 @@
+Refresh to the 2026-11 vintage: what held and what moved
+=======================================================
+
+Data: MTA fccm-griq retrieved 2026-12-14, 2006-01 to 2026-11. Compared with
+the archived 2026-06 vintage (outputs/reports/vintages/2026-06/). Every
+number below comes from three tables written by scripts/vintage_comparison.py:
+vintage_comparison_2026-06_vs_2026-11.csv, vintage_2026-11_new_origins.csv
+and vintage_phase13_rankings.csv.
+
+What changed in the inputs
+- Five new rolling origins, 2026-06 to 2026-10 (119 to 124). One of them,
+  October 2026, is in the autumn regime (autumn origins 20 to 21).
+- On the 119 origins both vintages share, Phases 22, 24 and 25 reproduce
+  their old forecasts, so their changes come from the five new months.
+- Phase 23 also changed for a second reason: Open-Meteo revised its weather
+  history, so the weather models moved on old months too. Its changes cannot
+  be credited to the new months alone.
+
+Held
+1. The three-way tie (Phase 22). SARIMA 1.3676, Prophet 1.4958, XGBoost
+   1.5057 (were 1.3724, 1.4882, 1.5225). Against XGBoost: SARIMA p = 0.0632
+   (was 0.0491), Prophet p = 0.9067 (was 0.6928).
+2. Weather does not help (Phase 23). Oracle +0.0732 (p = 0.8050), operational
+   +0.2074 (p = 0.5071), both worse than the base model, as before.
+3. The autumn flag helps by regime isolation (Phase 24). XGBoost + is_autumn
+   1.3833 against 1.5057, p = 0.0128 (was 1.3899, p = 0.0072). The gain is
+   +0.1533 on the 103 non-autumn origins and -0.0289 on the 21 autumn ones.
+4. Chronos (Phase 25). Chronos-2 1.2306 and Chronos-Bolt 1.2437. Both beat
+   XGBoost (p = 0.0020 and 0.0037) and tie SARIMA (p = 0.0632 and 0.2780).
+   80% coverage 75.8% and 77.4%.
+5. Interval calibration (Phase 15). 80.0% and 90.0% coverage at the 80% and
+   90% levels (were 79.4872% and 89.7436%).
+
+Moved
+1. XGBoost against the naive forecast. p = 0.0503 (was 0.0328). XGBoost's MAE
+   is still 0.6112 below Naive (2.1169), but at the 0.05 line the paper can
+   no longer call this a clear win. Against the 3- and 6-month moving
+   averages it still is (p = 0.0066 and 0.0007).
+2. SARIMA against Prophet. p = 0.0421 (was 0.0848), with Prophet 0.1282
+   worse. Taken alone that is nominally significant, so "all three are
+   indistinguishable" needs care. It is one of several pairwise tests on the
+   same 124 months and would not survive a multiple-comparison correction.
+3. The is_november variant of Phase 24. p = 0.0518 (was 0.0379).
+4. The single six-month window (Phase 13). XGBoost first at 0.9837, Prophet
+   last at 2.3016. Across the three vintages XGBoost went 1st, 3rd, 1st and
+   Prophet 4th, 1st, 6th. This is the fragility result again, now with a
+   third vintage.
+
+Why the edge cases moved
+The five new months were calm, high-OTP months, and the simple forecasts did
+best on them: mean absolute error 0.39 for the 3-month moving average and 0.56
+for Naive, against 1.11 for XGBoost, 1.25 for SARIMA and 1.68 for Prophet.
+October 2026 did most of the damage. Actual OTP was 98.6; the models expected
+the usual autumn dip and missed by 3.06 (XGBoost), 3.55 (SARIMA) and 3.97
+(Prophet), while Naive missed by 0.30. Five points cannot support a test of
+their own (none is reported); they are why three p-values crossed 0.05.
+
+Reading for the paper
+Effect sizes barely moved: every Phase 22 MAE changed by less than 0.08, and
+every conclusion above stated as "held" points the same way it did. What
+moved were tests that sat near 0.05, in both directions. The honest wording
+is about effect sizes and the tie, not about which side of 0.05 a borderline
+comparison falls on, since five extra months were enough to flip three of
+them.

@@ -1,0 +1,115 @@
+Phase,File,Key,Metric,Value_2026_06,Value_2026_11,Change
+Phase 13,phase13_model_comparison.csv,3-Month Moving Average,MAE,1.2611,1.1,-0.16110000000000002
+Phase 13,phase13_model_comparison.csv,6-Month Moving Average,MAE,1.6917,1.4722,-0.21950000000000003
+Phase 13,phase13_model_comparison.csv,Naive Baseline,MAE,1.8667,1.25,-0.6167
+Phase 13,phase13_model_comparison.csv,Prophet,MAE,1.219,2.3016,1.0826
+Phase 13,phase13_model_comparison.csv,SARIMA,MAE,1.7384,2.1413,0.40290000000000026
+Phase 13,phase13_model_comparison.csv,XGBoost Fair,MAE,1.6456,0.9837,-0.6618999999999999
+Phase 14,phase14_timeseries_cv_summary.csv,MAE,Mean,2.1111,2.0816,-0.02950000000000008
+Phase 14,phase14_timeseries_cv_summary.csv,MAE,Standard_Deviation,0.5621,0.5865,0.024399999999999977
+Phase 14,phase14_timeseries_cv_summary.csv,MAPE,Mean,2.2619,2.2321,-0.029799999999999827
+Phase 14,phase14_timeseries_cv_summary.csv,MAPE,Standard_Deviation,0.6535,0.6821,0.02860000000000007
+Phase 14,phase14_timeseries_cv_summary.csv,R2,Mean,0.1955,0.1712,-0.024300000000000016
+Phase 14,phase14_timeseries_cv_summary.csv,R2,Standard_Deviation,0.3333,0.2422,-0.09109999999999999
+Phase 14,phase14_timeseries_cv_summary.csv,RMSE,Mean,2.8295,2.8365,0.007000000000000117
+Phase 14,phase14_timeseries_cv_summary.csv,RMSE,Standard_Deviation,0.9468,0.9667,0.01990000000000003
+Phase 15,phase15_prediction_interval_summary.csv,80% Prediction Interval,Average_Interval_Width,6.1501,5.8714,-0.2786999999999997
+Phase 15,phase15_prediction_interval_summary.csv,80% Prediction Interval,Coverage_Percentage,79.4872,80.0,0.5127999999999986
+Phase 15,phase15_prediction_interval_summary.csv,80% Prediction Interval,Lower_Residual_Bound,-3.0296,-2.6618,0.3677999999999999
+Phase 15,phase15_prediction_interval_summary.csv,80% Prediction Interval,Upper_Residual_Bound,3.296,3.5191,0.22310000000000008
+Phase 15,phase15_prediction_interval_summary.csv,90% Prediction Interval,Average_Interval_Width,7.4622,7.7376,0.2753999999999994
+Phase 15,phase15_prediction_interval_summary.csv,90% Prediction Interval,Coverage_Percentage,89.7436,90.0,0.2563999999999993
+Phase 15,phase15_prediction_interval_summary.csv,90% Prediction Interval,Lower_Residual_Bound,-3.873,-4.1132,-0.24019999999999975
+Phase 15,phase15_prediction_interval_summary.csv,90% Prediction Interval,Upper_Residual_Bound,4.0214,4.2441,0.22270000000000056
+Phase 22,phase22_rolling_origin_summary.csv,3-Month MA,MAE,2.2669467787114836,2.191397849462364,-0.07554892924911982
+Phase 22,phase22_rolling_origin_summary.csv,3-Month MA,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_summary.csv,6-Month MA,MAE,2.3121848739495805,2.2540322580645142,-0.05815261588506626
+Phase 22,phase22_rolling_origin_summary.csv,6-Month MA,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_summary.csv,Naive,MAE,2.182352941176471,2.116935483870967,-0.06541745730550375
+Phase 22,phase22_rolling_origin_summary.csv,Naive,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_summary.csv,Prophet,MAE,1.4881668879068848,1.495775155577005,0.007608267670120128
+Phase 22,phase22_rolling_origin_summary.csv,Prophet,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_summary.csv,SARIMA,MAE,1.3723777990829067,1.3676065176526464,-0.004771281430260288
+Phase 22,phase22_rolling_origin_summary.csv,SARIMA,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_summary.csv,XGBoost,MAE,1.5225064189494162,1.5056968565910085,-0.016809562358407693
+Phase 22,phase22_rolling_origin_summary.csv,XGBoost,N,119.0,124.0,5.0
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,3-Month MA,MeanAE_Diff,0.744440359762068,0.6857009928713554,-0.058739366890712574
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,3-Month MA,p_value,0.0031356464743413,0.0065656543205406,0.0034300078461993
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,6-Month MA,MeanAE_Diff,0.7896784550001636,0.7483354014735056,-0.041343053526658013
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,6-Month MA,p_value,0.0005716882744771,0.0007145910770728,0.00014290280259569995
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,Naive,MeanAE_Diff,0.6598465222270543,0.6112386272799594,-0.04860789494709494
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,Naive,p_value,0.0327848814256017,0.0502844849670113,0.0174996035414096
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,Prophet,MeanAE_Diff,-0.0343395310425311,-0.0099217010140037,0.024417830028527404
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,Prophet,p_value,0.6927544489617068,0.9066993547713984,0.2139449058096916
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,SARIMA,MeanAE_Diff,-0.1501286198665093,-0.1380903389383619,0.012038280928147405
+Phase 22,phase22_rolling_origin_paired_vs_xgboost.csv,SARIMA,p_value,0.049109041333944,0.0631989936186841,0.014089952284740102
+Phase 23,phase23_weather_comparison.csv,XGBoost,MAE,1.5225064189494153,1.5056968565910085,-0.016809562358406804
+Phase 23,phase23_weather_comparison.csv,XGBoost,MeanAE_Diff,,,
+Phase 23,phase23_weather_comparison.csv,XGBoost,p_value,,,
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (operational),MAE,1.7618841732249535,1.7130852853098215,-0.04879888791513198
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (operational),MeanAE_Diff,0.2393777542755381,0.2073884287188132,-0.0319893255567249
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (operational),p_value,0.2205237274769586,0.507126957445045,0.2866032299680864
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (oracle),MAE,1.5957511837742904,1.5789264925064568,-0.01682469126783359
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (oracle),MeanAE_Diff,0.0732447648248749,0.0732296359154481,-1.5128909426800896e-05
+Phase 23,phase23_weather_comparison.csv,XGBoost+Weather (oracle),p_value,0.8652335662839605,0.8050057654526246,-0.06022780083133594
+Phase 24,phase24_autumn_comparison.csv,XGBoost,MAE,1.5225064189494162,1.5056968565910085,-0.016809562358407693
+Phase 24,phase24_autumn_comparison.csv,XGBoost,MeanAE_Diff,,,
+Phase 24,phase24_autumn_comparison.csv,XGBoost,p_value,,,
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_autumn,MAE,1.3898995792164526,1.3832817446800965,-0.006617834536356115
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_autumn,MeanAE_Diff,-0.1326068397329633,-0.122415111910912,0.0101917278220513
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_autumn,p_value,0.0071680085927267,0.0128215044869854,0.005653495894258701
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_november,MAE,1.3960629887941505,1.3825840980775883,-0.013478890716562164
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_november,MeanAE_Diff,-0.1264434301552656,-0.1231127585134201,0.0033306716418455007
+Phase 24,phase24_autumn_comparison.csv,XGBoost + is_november,p_value,0.0378599278018466,0.0517668421162514,0.0139069143144048
+Phase 24,phase24_autumn_by_regime.csv,autumn (Oct/Nov),Base_MAE,2.563164367675781,2.5866934640066965,0.0235290963309156
+Phase 24,phase24_autumn_by_regime.csv,autumn (Oct/Nov),Mean_Gain,-0.0197273254394566,-0.0288914271763392,-0.009164101736882601
+Phase 24,phase24_autumn_by_regime.csv,autumn (Oct/Nov),Model_MAE,2.5828916931152377,2.615584891183036,0.032693198067798246
+Phase 24,phase24_autumn_by_regime.csv,autumn (Oct/Nov),N,20.0,21.0,1.0
+Phase 24,phase24_autumn_by_regime.csv,rest of year,Base_MAE,1.3122724899137868,1.285299490030528,-0.026972999883258852
+Phase 24,phase24_autumn_by_regime.csv,rest of year,Mean_Gain,0.1633814185556744,0.1532640179384099,-0.010117400617264488
+Phase 24,phase24_autumn_by_regime.csv,rest of year,Model_MAE,1.1488910713581122,1.1320354720921184,-0.01685559926599378
+Phase 24,phase24_autumn_by_regime.csv,rest of year,N,99.0,103.0,4.0
+Phase 25,phase25_foundation_comparison.csv,3-Month MA,MAE,2.2669467787114836,2.1913978494623647,-0.07554892924911893
+Phase 25,phase25_foundation_comparison.csv,3-Month MA,vs_SARIMA_Diff,0.8945689796285773,0.8237913318097179,-0.07077764781885942
+Phase 25,phase25_foundation_comparison.csv,3-Month MA,vs_SARIMA_p,0.0003542797437076,0.0010138117435852,0.0006595319998776001
+Phase 25,phase25_foundation_comparison.csv,3-Month MA,vs_XGBoost_Diff,0.744440359762068,0.6857009928713551,-0.05873936689071291
+Phase 25,phase25_foundation_comparison.csv,3-Month MA,vs_XGBoost_p,0.0031356464743413,0.0065656543205406,0.0034300078461993
+Phase 25,phase25_foundation_comparison.csv,6-Month MA,MAE,2.3121848739495805,2.254032258064516,-0.058152615885064485
+Phase 25,phase25_foundation_comparison.csv,6-Month MA,vs_SARIMA_Diff,0.939807074866673,0.8864257404118695,-0.05338133445480353
+Phase 25,phase25_foundation_comparison.csv,6-Month MA,vs_SARIMA_p,5.948566992897887e-05,9.226379255117086e-05,3.2778122622191986e-05
+Phase 25,phase25_foundation_comparison.csv,6-Month MA,vs_XGBoost_Diff,0.7896784550001636,0.7483354014735069,-0.04134305352665679
+Phase 25,phase25_foundation_comparison.csv,6-Month MA,vs_XGBoost_p,0.0005716882744771,0.0007145910770728,0.00014290280259569995
+Phase 25,phase25_foundation_comparison.csv,Chronos-2,MAE,1.2362770144678965,1.230574650918283,-0.005702363549613398
+Phase 25,phase25_foundation_comparison.csv,Chronos-2,vs_SARIMA_Diff,-0.1361007846150105,-0.1370318667343635,-0.0009310821193529994
+Phase 25,phase25_foundation_comparison.csv,Chronos-2,vs_SARIMA_p,0.0657158671154001,0.0631989936186841,-0.0025168734967160045
+Phase 25,phase25_foundation_comparison.csv,Chronos-2,vs_XGBoost_Diff,-0.2862294044815198,-0.2751222056727261,0.011107198808793683
+Phase 25,phase25_foundation_comparison.csv,Chronos-2,vs_XGBoost_p,0.0015725004102127,0.0020038150431576,0.00043131463294489975
+Phase 25,phase25_foundation_comparison.csv,Chronos-Bolt (small),MAE,1.2391067889558158,1.243683587351152,0.004576798395336201
+Phase 25,phase25_foundation_comparison.csv,Chronos-Bolt (small),vs_SARIMA_Diff,-0.1332710101270907,-0.1239229303014946,0.0093480798255961
+Phase 25,phase25_foundation_comparison.csv,Chronos-Bolt (small),vs_SARIMA_p,0.2155693617380587,0.2780327320820215,0.06246337034396279
+Phase 25,phase25_foundation_comparison.csv,Chronos-Bolt (small),vs_XGBoost_Diff,-0.2833996299936001,-0.2620132692398573,0.021386360753742784
+Phase 25,phase25_foundation_comparison.csv,Chronos-Bolt (small),vs_XGBoost_p,0.001850541853169,0.0036709704327178,0.0018204285795488
+Phase 25,phase25_foundation_comparison.csv,Naive,MAE,2.182352941176471,2.116935483870967,-0.06541745730550375
+Phase 25,phase25_foundation_comparison.csv,Naive,vs_SARIMA_Diff,0.8099751420935636,0.7493289662183208,-0.06064617587524279
+Phase 25,phase25_foundation_comparison.csv,Naive,vs_SARIMA_p,0.0052756059345925,0.0104369649562288,0.0051613590216362994
+Phase 25,phase25_foundation_comparison.csv,Naive,vs_XGBoost_Diff,0.6598465222270543,0.6112386272799581,-0.048607894947096164
+Phase 25,phase25_foundation_comparison.csv,Naive,vs_XGBoost_p,0.0327848814256017,0.0502844849670113,0.0174996035414096
+Phase 25,phase25_foundation_comparison.csv,Prophet,MAE,1.4881668879068848,1.4957751555770031,0.007608267670118352
+Phase 25,phase25_foundation_comparison.csv,Prophet,vs_SARIMA_Diff,0.1157890888239782,0.1281686379243562,0.012379549100378001
+Phase 25,phase25_foundation_comparison.csv,Prophet,vs_SARIMA_p,0.0847661430696764,0.0421186123334235,-0.04264753073625291
+Phase 25,phase25_foundation_comparison.csv,Prophet,vs_XGBoost_Diff,-0.0343395310425311,-0.0099217010140064,0.024417830028524705
+Phase 25,phase25_foundation_comparison.csv,Prophet,vs_XGBoost_p,0.6927544489617068,0.9066993547713984,0.2139449058096916
+Phase 25,phase25_foundation_comparison.csv,SARIMA,MAE,1.3723777990829067,1.3676065176526468,-0.004771281430259844
+Phase 25,phase25_foundation_comparison.csv,SARIMA,vs_SARIMA_Diff,,,
+Phase 25,phase25_foundation_comparison.csv,SARIMA,vs_SARIMA_p,,,
+Phase 25,phase25_foundation_comparison.csv,SARIMA,vs_XGBoost_Diff,-0.1501286198665093,-0.1380903389383626,0.01203828092814671
+Phase 25,phase25_foundation_comparison.csv,SARIMA,vs_XGBoost_p,0.049109041333944,0.0631989936186841,0.014089952284740102
+Phase 25,phase25_foundation_comparison.csv,XGBoost,MAE,1.5225064189494162,1.5056968565910096,-0.016809562358406582
+Phase 25,phase25_foundation_comparison.csv,XGBoost,vs_SARIMA_Diff,0.1501286198665093,0.1380903389383626,-0.01203828092814671
+Phase 25,phase25_foundation_comparison.csv,XGBoost,vs_SARIMA_p,0.049109041333944,0.0631989936186841,0.014089952284740102
+Phase 25,phase25_foundation_comparison.csv,XGBoost,vs_XGBoost_Diff,,,
+Phase 25,phase25_foundation_comparison.csv,XGBoost,vs_XGBoost_p,,,
+Phase 25,phase25_foundation_coverage.csv,Chronos-2,Coverage_80,0.7647058823529411,0.7580645161290323,-0.006641366223908873
+Phase 25,phase25_foundation_coverage.csv,Chronos-2,Mean_Width,3.778614076245733,3.7567847467237905,-0.021829329521942498
+Phase 25,phase25_foundation_coverage.csv,Chronos-Bolt (small),Coverage_80,0.7815126050420168,0.7741935483870968,-0.007319056654920053
+Phase 25,phase25_foundation_coverage.csv,Chronos-Bolt (small),Mean_Width,3.85257413206982,3.834064237533077,-0.018509894536743232

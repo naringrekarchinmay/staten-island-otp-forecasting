@@ -1,0 +1,19 @@
+Vintage,Model,MAE,Rank
+2026-01,XGBoost Fair,1.2087,1
+2026-01,6-Month Moving Average,1.4861,2
+2026-01,3-Month Moving Average,1.7556,3
+2026-01,Prophet,2.3118,4
+2026-01,SARIMA,2.3357,5
+2026-01,Naive Baseline,2.6833,6
+2026-06,Prophet,1.219,1
+2026-06,3-Month Moving Average,1.2611,2
+2026-06,XGBoost Fair,1.6456,3
+2026-06,6-Month Moving Average,1.6917,4
+2026-06,SARIMA,1.7384,5
+2026-06,Naive Baseline,1.8667,6
+2026-11,XGBoost Fair,0.9837,1
+2026-11,3-Month Moving Average,1.1,2
+2026-11,Naive Baseline,1.25,3
+2026-11,6-Month Moving Average,1.4722,4
+2026-11,SARIMA,2.1413,5
+2026-11,Prophet,2.3016,6
