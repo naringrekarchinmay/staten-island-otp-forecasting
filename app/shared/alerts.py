@@ -19,6 +19,9 @@ from shared.styles import bullet, GREEN, AMBER, SKY
 FEED_URL = "https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/camsys%2Fall-alerts.json"
 SIR_ROUTE_ID = "SI"
 NY = ZoneInfo("America/New_York")
+# Facility notices (closed entrances, elevators) don't affect train running, so they
+# are listed in the expander but not counted in the banner. TransitIQ does the same.
+FACILITY_TYPES = ("station notice", "elevator", "escalator")
 
 
 def _english(text_block):
@@ -31,10 +34,10 @@ def _english(text_block):
 
 
 def parse_sir_alerts(feed, now):
-    """SIR alerts from a parsed feed, active ones first, then by start time.
+    """SIR alerts from a parsed feed: active ones newest first, then the rest by start.
 
     An alert is active when any period has started and not yet ended
-    (a period with no end is open-ended).
+    (a period with no end is open-ended). `service` is False for facility notices.
     """
     out = []
     for ent in feed.get("entity", []):
@@ -49,16 +52,18 @@ def parse_sir_alerts(feed, now):
         current = next((p for p in periods if p.get("start", 0) <= now
                         and (p.get("end") is None or now <= p["end"])), None)
         shown = current or (min(upcoming, key=lambda p: p["start"]) if upcoming else periods[-1])
+        alert_type = (alert.get("transit_realtime.mercury_alert") or {}).get("alert_type", "")
         out.append({
             "id": ent.get("id", ""),
             "headline": _english(alert.get("header_text")),
-            "alert_type": (alert.get("transit_realtime.mercury_alert") or {}).get("alert_type", ""),
+            "alert_type": alert_type,
+            "service": not alert_type.lower().startswith(FACILITY_TYPES),
             "start": shown.get("start"),
             "end": shown.get("end"),
             "active": active,
             "upcoming": bool(upcoming) and not active,
         })
-    out.sort(key=lambda a: (not a["active"], a["start"] or 0))
+    out.sort(key=lambda a: (not a["active"], -(a["start"] or 0) if a["active"] else (a["start"] or 0)))
     return out
 
 
@@ -108,17 +113,17 @@ def render_alert_banner():
     if result is None:
         return
     alerts, checked = result
-    active = [a for a in alerts if a["active"]]
-    upcoming = [a for a in alerts if a["upcoming"]]
+    active = [a for a in alerts if a["active"] and a["service"]]
+    upcoming = [a for a in alerts if a["upcoming"] and a["service"]]
     checked_txt = f"Checked {_fmt_time(checked)} ET"
 
     if active:
         n = len(active)
-        lead = f"{n} active SIR alert{'s' if n > 1 else ''}"
+        lead = f"{n} active SIR service alert{'s' if n > 1 else ''}"
         body = _headline_html(active[0]["headline"], limit=110)
         dot = AMBER
     else:
-        lead = "No active SIR alerts"
+        lead = "No active SIR service alerts"
         body = (f"Next planned: {_headline_html(upcoming[0]['headline'], limit=90)} · "
                 f"{_fmt_time(upcoming[0]['start'], '%b %-d')}") if upcoming else "Good service reported."
         dot = GREEN

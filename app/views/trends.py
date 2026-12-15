@@ -50,7 +50,7 @@ heat.update_yaxes(type="category", showgrid=False, autorange="reversed")
 st.plotly_chart(heat, use_container_width=True)
 st.markdown(
     "<p style=\"font-family:'Barlow',sans-serif;font-size:12px;color:rgba(255,255,255,0.35);margin-top:-8px;\">"
-    "Percentage points vs. the previous month. Red = worse, green = better, — = no prior month.</p>",
+    "Percentage points vs. the previous month. Red = worse, green = better, — = no data. Rows are whole calendar years.</p>",
     unsafe_allow_html=True)
 
 cv_all = data.load_cv_predictions()

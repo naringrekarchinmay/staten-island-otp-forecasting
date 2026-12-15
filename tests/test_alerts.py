@@ -25,12 +25,14 @@ FEED = {"entity": [
     _ent("active", "SI", [{"start": NOW - 600, "end": NOW + 600}], "[SIR] trains delayed"),
     _ent("expired", "SI", [{"start": NOW - 9000, "end": NOW - 7200}], "[SIR] old notice"),
     _ent("open", "SI", [{"start": NOW - 300}], "[SIR] boarding change", "Boarding Change"),
+    _ent("entrance", "SI", [{"start": NOW - 90 * 86400, "end": NOW + 90 * 86400}],
+         "New Dorp entrance closed", "Station Notice"),
 ]}
 
 
 def test_keeps_only_sir_alerts():
     ids = {a["id"] for a in alerts.parse_sir_alerts(FEED, NOW)}
-    assert ids == {"future", "active", "expired", "open"}
+    assert ids == {"future", "active", "expired", "open", "entrance"}
 
 
 def test_active_flags_and_open_ended_period():
@@ -41,9 +43,24 @@ def test_active_flags_and_open_ended_period():
     assert by_id["open"]["end"] is None
 
 
-def test_active_first_then_by_start():
+def test_active_newest_first_then_rest_by_start():
     order = [a["id"] for a in alerts.parse_sir_alerts(FEED, NOW)]
-    assert order == ["active", "open", "expired", "future"]
+    assert order == ["open", "active", "entrance", "expired", "future"]
+
+
+def test_facility_notices_are_not_service_alerts():
+    by_id = {a["id"]: a for a in alerts.parse_sir_alerts(FEED, NOW)}
+    assert by_id["entrance"]["active"] and not by_id["entrance"]["service"]
+    assert by_id["active"]["service"] and by_id["open"]["service"]
+
+
+def test_stamp_adds_year_only_outside_this_year():
+    from datetime import datetime
+    this_year = datetime.now(alerts.NY).year
+    jan_now = datetime(this_year, 1, 5, 9, 0, tzinfo=alerts.NY).timestamp()
+    jan_next = datetime(this_year + 1, 1, 5, 9, 0, tzinfo=alerts.NY).timestamp()
+    assert alerts._stamp(jan_now) == "Jan 5, 9:00 AM"
+    assert alerts._stamp(jan_next) == f"Jan 5 {this_year + 1}, 9:00 AM"
 
 
 def test_picks_plain_english_text_and_type():
