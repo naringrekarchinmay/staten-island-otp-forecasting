@@ -104,9 +104,8 @@ would re-open every frozen number mid-paper for no change in conclusion
 3. **Send Dr. Vaida a short update.** The story changed: three-way tie, weather
    null, autumn regime isolation, a third vintage confirming the fragility, and
    Chronos. Show Chinmay the draft first.
-4. Paper plan Phase D loose ends: README links
-   `docs/images/phase22_rolling_origin_errors.png`, which does not exist
-   (Task D1); GitHub repo **About** field is empty (Task D2, `gh repo edit`).
+4. Paper plan Phase D loose end: the GitHub repo **About** field is empty
+   (Task D2, `gh repo edit`). Task D1 (broken README image) is done.
 5. Later, optional: adopt `is_autumn` post-submission; daily storm-level
    weather as a new phase.
 

@@ -170,7 +170,9 @@ Target structure:
 
 ### Task D1: Fix the broken README image
 
-- [ ] `README.md` references `docs/images/phase22_rolling_origin_errors.png`, which does not exist. Either copy the figure from `outputs/figures/` into `docs/images/` or repoint the link. Then add a test that every relative image path in README and the paper resolves, so this cannot recur.
+- [x] `README.md` references `docs/images/phase22_rolling_origin_errors.png`, which does not exist. Either copy the figure from `outputs/figures/` into `docs/images/` or repoint the link. Then add a test that every relative image path in README and the paper resolves, so this cannot recur.
+
+**Outcome (2026-12-14):** Repointed to `outputs/figures/phase22_rolling_origin_errors.png`, which the rolling-origin script regenerates, rather than copying it into `docs/images/` where a copy would go stale on the next refresh. `tests/test_doc_images.py` checks every local Markdown and `<img>` image in README and `reports/paper.md` (once it exists); it failed on the broken link first, then passed.
 
 ### Task D2: Fill in the GitHub repo About field
 
