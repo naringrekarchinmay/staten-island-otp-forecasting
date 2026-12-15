@@ -41,51 +41,105 @@ Streamlit Cloud auto-redeploys on every push to `main`. To force a rebuild
 
 ## Refreshing the data
 
-The committed dataset is a frozen snapshot. When the MTA publishes new months
-and you want to pull them in:
+The committed dataset is a frozen snapshot: currently **2006-01 to 2026-11**,
+MTA `fccm-griq` retrieved 2026-12-14. Do not refresh while a paper draft
+quotes numbers. When the MTA publishes new months and you do want them, this
+is the whole procedure (it was last run as
+`docs/plans/2026-12-01-data-refresh-2026-11.md`, which has the details).
 
-1. Install the full stack (the notebooks need it, and the base conda env has
-   drifted to a numpy that breaks SHAP):
+1. **Build the environments.** The pip wheel for scipy 1.15.3 fails to load
+   on macOS 27, so both are conda environments using scipy from the default
+   Anaconda channel (`pkgs/main`), with every other pin unchanged:
 
    ```bash
-   python -m venv .venv-notebooks
+   # Notebooks and Phases 22 to 24
+   conda create -p .venv-notebooks python=3.13 scipy=1.15.3 numpy=2.1.3
    ./.venv-notebooks/bin/pip install -r requirements-notebooks.txt
+   ./.venv-notebooks/bin/python -m ipykernel install --user --name conda-base-py --display-name "Python (conda-base-py)"
+
+   # Phase 25 (Chronos), kept separate so torch can't move the notebook pins
+   conda create -p <path>/env-chronos python=3.13 scipy=1.15.3
+   <path>/env-chronos/bin/pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+   <path>/env-chronos/bin/pip install -r requirements-foundation.txt
    ```
 
-2. Fetch the latest months from the data.ny.gov API into the workbook the
-   notebooks read (dry-run first to see the delta):
+   Before refreshing, prove the environment reproduces the committed results:
+   `python -m scripts.rolling_origin_eval --report-only` (and the same for
+   `weather_experiment` and `autumn_experiment`) should leave the phase CSVs
+   unchanged at 4 decimal places.
+
+2. **Archive the current vintage** so the paper can still cite it. Tag the
+   commit and copy the result files:
+
+   ```bash
+   git tag -a vintage-YYYY-MM -m "Frozen data vintage 2006-01 to YYYY-MM, retrieved <date>"
+   git push origin vintage-YYYY-MM
+   mkdir -p outputs/reports/vintages/YYYY-MM
+   cp outputs/reports/phase* outputs/reports/shap_importance.csv outputs/reports/vintages/YYYY-MM/
+   ```
+
+   Add a `README.txt` there with the vintage and retrieval date, and extend
+   `tests/test_vintage_archive.py` to pin the values the paper quotes.
+
+3. **Fetch the new months** (dry-run first; check no old row was revised):
 
    ```bash
    python scripts/fetch_mta_data.py --dry-run
    python scripts/fetch_mta_data.py
    ```
 
-3. Re-run notebooks 01 to 09 in order (they regenerate the cleaned data,
-   feature table, model, and Phase 13 to 15 metrics), then rebuild the
-   rolling-origin comparison:
+   Then move the weather data to the same last month: set `VINTAGE_END` in
+   `scripts/fetch_weather_data.py` to the last day of the new month and run
+   `python scripts/fetch_weather_data.py`. Open-Meteo revises its history in
+   place, so expect small changes to old months too and record them.
+   `tests/test_weather_fetch.py` checks the weather table ends on the last MTA
+   month.
+
+4. **Re-run notebooks 01 to 09, then 11** (cleaned data, features, model,
+   Phases 13 to 15, weather features):
 
    ```bash
    ./.venv-notebooks/bin/python -m nbconvert --to notebook --execute --inplace \
-     notebooks/0[1-9]_*.ipynb
-   ./.venv-notebooks/bin/python scripts/rolling_origin_eval.py
+     notebooks/0[1-9]_*.ipynb notebooks/11_*.ipynb
    ```
 
-4. Propagate the new numbers into `app/shared/data.py` (the PI constants),
-   the app view strings, the README, and the report. `pytest tests/` is the
-   drift detector: `test_pi_constants_match_phase15_artifact` fails until the
-   `data.py` constants match the regenerated interval summary.
+5. **Re-run Phases 22 to 25 in full** (not `--report-only`), then compare the
+   vintages:
 
-5. Commit, push, and verify the live pages. Streamlit Cloud redeploys on push.
+   ```bash
+   ./.venv-notebooks/bin/python -m scripts.rolling_origin_eval      # Phase 22
+   ./.venv-notebooks/bin/python -m scripts.weather_experiment       # Phase 23
+   ./.venv-notebooks/bin/python -m scripts.autumn_experiment        # Phase 24
+   <path>/env-chronos/bin/python -m scripts.foundation_model_experiment  # Phase 25
+   ./.venv-notebooks/bin/python -m scripts.vintage_comparison
+   ```
 
-**A refresh changes every headline metric.** The fair-test window is the last
-six months of the series, so it moves with the data; the 2026-06 refresh, for
-instance, moved XGBoost from first to third on that single window. If a paper
-draft already quotes numbers, freeze the data until it is submitted rather than
-refreshing mid-draft.
+   `scripts/vintage_comparison.py` is written for the 2026-06 vs 2026-11 pair:
+   update its archive folder, output file names and first-new-origin constant
+   for the new pair (and its tests), then write a short `vintage_YYYY-MM_notes.txt` saying
+   which conclusions held and which moved before touching any prose.
+
+6. **Propagate the numbers.** Update `app/shared/data.py` (the PI constants),
+   the README and `outputs/reports/phase25_findings.txt` (hand-written).
+   `pytest tests/` is the drift detector: `test_report_numbers.py` fails on
+   every stale README number and `test_pi_constants_match_phase15_artifact` on
+   stale PI constants. Wording that changes a claim, not just a number, needs
+   the author's review.
+
+7. **Commit, push, and verify the live pages.** Streamlit Cloud redeploys on
+   push.
+
+**A refresh changes every headline metric.** The last published month is
+never scored (the target is next month's OTP), so a vintage ending in month M
+scores targets through M-1. The Phase 13 window is the last six months of the
+series and moves with the data: across the 2026-01, 2026-06 and 2026-11
+vintages it ranked XGBoost first, third, then first again.
 
 ## Notes
 
 - The dashboard reads committed artifacts under `data/`, `models/`, and
-  `outputs/`; nothing is fetched at runtime.
+  `outputs/`. The one exception is the SIR alerts banner, which fetches MTA's
+  public GTFS-realtime alerts feed (no key, cached 5 minutes) and hides itself
+  if the feed can't be reached.
 - To reproduce the notebooks locally, install the full stack instead:
   `pip install -r requirements-notebooks.txt`.

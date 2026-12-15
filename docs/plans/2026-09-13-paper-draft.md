@@ -10,11 +10,11 @@
 
 ## Global Constraints
 
-- **The data stays frozen at 2006-01 to 2026-06** (Socrata `fccm-griq`, retrieved 2026-08-16). Do not refresh, do not rerun the experiment scripts in a way that rewrites the phase CSVs. `--report-only` is the only permitted rebuild.
+- **The data stays frozen at 2006-01 to 2026-11** (Socrata `fccm-griq`, retrieved 2026-12-14; re-frozen by `2026-12-01-data-refresh-2026-11.md`, which replaced the 2026-06 vintage retrieved 2026-08-16). Do not refresh, do not rerun the experiment scripts in a way that rewrites the phase CSVs. `--report-only` is the only permitted rebuild. The 2026-06 results stay citable from `outputs/reports/vintages/2026-06/` and tag `vintage-2026-06`.
 - **`is_autumn` is not adopted.** It is reported as Phase 24, a documented finding. The base model in every headline table is the Phase 22 XGBoost without it.
 - **Every number in the paper must come from a committed CSV** and be asserted by `tests/test_report_numbers.py`. No hand-typed figures. If a number is not in a CSV, either it does not go in the paper or the CSV is the thing that needs fixing.
 - **The operational / oracle distinction from Phase 23 must never be blurred.** See `docs/plans/2026-08-16-weather-features.md`.
-- **The Phase 24 nuance must never be flattened.** The gain is regime isolation across the 99 non-autumn origins, not a model that predicts November. `phase24_autumn_by_regime.csv` shows autumn itself gets marginally worse.
+- **The Phase 24 nuance must never be flattened.** The gain is regime isolation across the 103 non-autumn origins (99 on the 2026-06 vintage), not a model that predicts November. `phase24_autumn_by_regime.csv` shows autumn itself gets marginally worse.
 - **Humanizer applies to all prose:** no em dashes, no AI vocabulary, no rule-of-three padding, straight quotes.
 - **TDD:** the number-verification test is written and failing before the results prose is written.
 
@@ -72,15 +72,15 @@ python3 -m venv .venv-notebooks
 
 - [x] **Step 1:** Write the failing tests first. `reports/paper.md` does not exist yet, so they fail on a missing file. That is the intended red state.
 - [x] **Step 2:** Assert these bindings, reading each from its CSV rather than hardcoding:
-  - Main comparison table to `phase22_rolling_origin_summary.csv` (MAE for SARIMA, Prophet, XGBoost, Naive, 3-Month MA, 6-Month MA; N = 119).
+  - Main comparison table to `phase22_rolling_origin_summary.csv` (MAE for SARIMA, Prophet, XGBoost, Naive, 3-Month MA, 6-Month MA; N = 124, was 119 on the 2026-06 vintage).
   - Paired p-values to `phase22_rolling_origin_paired_vs_xgboost.csv`.
   - Single-window table to `phase13_model_comparison.csv` (current vintage).
-  - Cross-validation summary to `phase14_timeseries_cv_summary.csv` (MAE 2.1111 +/- 0.5621, not the 2.11 +/- 0.5936 the old report carried).
-  - Interval bounds, coverage, and widths to `phase15_prediction_interval_summary.csv` (-3.0296/+3.296, 79.4872%, width 6.1501; -3.873/+4.0214, 89.7436%, width 7.4622). The old report's -3.13/+3.36 and -4.48/+4.20 are wrong and are the reason this test exists.
+  - Cross-validation summary to `phase14_timeseries_cv_summary.csv` (2026-11 vintage: MAE 2.0816 +/- 0.5865; it was 2.1111 +/- 0.5621 on 2026-06, and the old report carried 2.11 +/- 0.5936).
+  - Interval bounds, coverage, and widths to `phase15_prediction_interval_summary.csv` (2026-11 vintage: -2.6618/+3.5191, 80.0%, width 5.8714; -4.1132/+4.2441, 90.0%, width 7.7376. On 2026-06 they were -3.0296/+3.296, 79.4872%, width 6.1501; -3.873/+4.0214, 89.7436%, width 7.4622). The old report's -3.13/+3.36 and -4.48/+4.20 are wrong and are the reason this test exists.
   - Weather comparison to `phase23_weather_comparison.csv` and `phase23_weather_paired.csv`.
   - Autumn comparison to `phase24_autumn_comparison.csv` and the by-regime split to `phase24_autumn_by_regime.csv`.
   - SHAP ranking order to `shap_importance.csv`.
-  - Data description counts to `data/raw/cleaned_staten_island_otp.csv`: 1230 total rows, 246 in the 7-Day category, 2006-01 to 2026-06. The old report said 241.
+  - Data description counts to `data/raw/cleaned_staten_island_otp.csv`: 1,255 total rows, 251 in the 7-Day category, 2006-01 to 2026-11 (1,230 / 246 to 2026-06 before the refresh). The old report said 241.
 - [x] **Step 3:** Also assert the same bindings against `README.md`, so the two documents cannot drift apart again.
 - [x] **Step 4:** Watch every test fail for the right reason before moving on.
 
@@ -116,7 +116,7 @@ Target structure:
 10. References
 11. Appendix: Reproducibility
 
-- [ ] **Step 1:** Write the abstract. The claim is: three models tie at the top, all three beat simple baselines by about 30%, and a single-window hold-out on the same data produced a confident ranking that reversed. No "+18.7%" anywhere.
+- [ ] **Step 1:** Write the abstract. The claim, as README words it since the 2026-11 refresh: three models land within 0.14 MAE points of each other with 29% to 35% lower error than the naive forecast (XGBoost vs naive is borderline, p = 0.05), results are read as effect sizes because borderline tests moved across 0.05 between vintages, and a single-window hold-out on the same data produced confident rankings that reversed twice. No "+18.7%" anywhere.
 - [ ] **Step 2:** Write the introduction. The contribution is the evaluation-protocol finding, not a new model. State that plainly rather than leading with XGBoost.
 - [ ] **Step 3:** Adapt Related Work from the old report's Section 3. It is still accurate; add the forecasting-evaluation literature that motivates rolling origins and paired tests, since that is now the spine.
 
@@ -124,14 +124,14 @@ Target structure:
 
 - [ ] **Step 1:** Data section against the frozen vintage. State the retrieval date and that the Socrata source is updated in place and unversioned, so the date is the only identifier of the sample.
 - [ ] **Step 2:** Methods: target definition, feature engineering (lags, rolling windows, calendar, operational), the five comparison models, and the recursive multi-step forecast.
-- [ ] **Step 3:** Methods: the rolling-origin protocol as the primary design (119 origins, one-step-ahead, refit at each origin), the paired Wilcoxon test on errors matched by month, and the residual-percentile interval construction.
+- [ ] **Step 3:** Methods: the rolling-origin protocol as the primary design (124 origins, one-step-ahead, refit at each origin), the paired Wilcoxon test on errors matched by month, and the residual-percentile interval construction.
 - [ ] **Step 4:** Methods: describe the single-window and expanding-window CV designs as secondary, and say up front why the single-window one is reported as a cautionary result.
 
 ### Task C3: Results
 
-- [ ] **Step 1:** 6.1 Main comparison. The Phase 22 table plus the paired tests. State that SARIMA's edge sits on the 0.05 boundary and would not survive correction for multiple comparisons.
-- [ ] **Step 2:** 6.2 Fragility of single-window evaluation. Show the 2026-01 vintage result (XGBoost first, MAE 1.2087, 18.7% ahead of the best baseline) next to the same protocol on the 2026-06 vintage (XGBoost third of six, MAE 1.6456, behind Prophet and the 3-month moving average). Be explicit that two things changed together: five months of new data arrived and the six-month test window slid forward with it. The point is that the design is unstable under either, not that the vintage alone caused it.
-- [ ] **Step 3:** 6.3 Interval calibration. Phase 15 numbers from the CSV, with the corrected bounds and widths.
+- [ ] **Step 1:** 6.1 Main comparison. The Phase 22 table plus the paired tests. State that the tests near 0.05 (SARIMA vs XGBoost p = 0.06, XGBoost vs naive p = 0.05, SARIMA vs Prophet p = 0.04) would not survive correction for multiple comparisons, and that the 2026-06 to 2026-11 refresh moved three of them across 0.05 in both directions while every MAE moved by less than 0.08 (`vintage_2026-11_notes.txt`).
+- [ ] **Step 2:** 6.2 Fragility of single-window evaluation. Show the three vintages from `vintage_phase13_rankings.csv`: 2026-01 (XGBoost first, MAE 1.2087, 18.7% ahead of the best baseline), 2026-06 (XGBoost third of six, MAE 1.6456, behind Prophet and the 3-month moving average) and 2026-11 (XGBoost first again, 0.9837, Prophet last). Be explicit that two things changed together: five months of new data arrived and the six-month test window slid forward with it. The point is that the design is unstable under either, not that the vintage alone caused it.
+- [ ] **Step 3:** 6.3 Interval calibration. Phase 15 numbers from the CSV, with the corrected bounds and widths. Coverage is in-sample by construction (notebook 09 scores on the same residuals that set the bounds), so it is not evidence of calibration; either run an out-of-sample check first or say so plainly.
 - [ ] **Step 4:** 6.4 Feature attribution. SHAP ranking from `shap_importance.csv`, led by Month_Number and Delay_Rate.
 - [ ] **Step 5:** 6.5 Weather does not help. Phase 23 as a plainly reported negative result, with the operational and oracle framings labelled separately in every sentence and table. Include the Feb 2026 and Mar 2018 cases: a 30 cm snow month with 94% OTP and a 59 cm snow month the base model forecast fine.
 - [ ] **Step 6:** 6.6 The November effect and regime isolation. Phase 24. Lead with the by-regime split so the mechanism is visible before the headline MAE gain. State that `is_autumn` is documented but not adopted, and why.
@@ -139,7 +139,7 @@ Target structure:
 ### Task C4: Discussion, Limitations, Conclusion, References, Appendix
 
 - [ ] **Step 1:** Discussion. What a planner can and cannot do with a one-step forecast whose 80% interval is about 6 OTP points wide.
-- [ ] **Step 2:** Limitations. Update from the old Section 14: correct the sample size to 246, replace the era-dependence numbers, and remove "no exogenous drivers" as a limitation since weather was tested and reported as a null.
+- [ ] **Step 2:** Limitations. Update from the old Section 14: correct the sample size to 251, replace the era-dependence numbers, and remove "no exogenous drivers" as a limitation since weather was tested and reported as a null.
 - [ ] **Step 3:** Conclusion. Retire the 18.7% claim explicitly.
 - [ ] **Step 4:** References. Carry over Chen and Guestrin, Lundberg and Lee, Taylor and Letham, MTA Open Data. Add Open-Meteo / ERA5 for the weather data and a rolling-origin evaluation reference.
 - [ ] **Step 5:** Reproducibility appendix: environment pins and why they are pinned, script invocations (`python -m scripts.*`), notebook order, and the CSV that backs each table.
@@ -183,4 +183,5 @@ Target structure:
 - `reports/final_presentation.pptx` (July) still carries the +18.7% story. It is a course artifact like the old report. Decide whether to archive it alongside or rebuild it from the paper. Not blocking.
 - Adopting `is_autumn` into the base model and dashboard, post-paper.
 - Daily storm-level weather as a new phase, given the monthly null.
-- Refreshing the MTA data past 2026-06.
+- Refreshing the MTA data past 2026-11.
+- Whether Phase 25 (Chronos zero-shot, beats XGBoost and ties SARIMA) goes in the paper. Needs Chinmay's call before Task C3.
