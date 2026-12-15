@@ -3,7 +3,8 @@ import pandas as pd
 import plotly.graph_objects as go
 from shared.styles import page_header, breadcrumb, chart_title
 from shared import data
-from shared.charts import base_layout
+from shared.charts import base_layout, HERO, SECONDARY
+from shared.styles import rgba
 
 breadcrumb("AI FORECAST", prev=("views/trends.py", "03 OTP Trends"), nxt=("views/scenario.py", "05 Scenario Lab"))
 
@@ -27,13 +28,13 @@ now = df7["Month"].max()
 chart_title(f"{horizon}-Month OTP Forecast with 80% Prediction Interval")
 fig = go.Figure()
 fig.add_trace(go.Scatter(x=hist["Month"], y=hist["On-Time Performance"] * 100,
-                         name="Historical", line=dict(color="#4a8ab0", width=2)))
+                         name="Historical", line=dict(color=SECONDARY, width=2)))
 fig.add_trace(go.Scatter(x=fc["Month"], y=fc["upper80"], mode="lines", line=dict(width=0),
                          showlegend=False, hoverinfo="skip"))
 fig.add_trace(go.Scatter(x=fc["Month"], y=fc["lower80"], mode="lines", fill="tonexty",
-                         fillcolor="rgba(233,184,32,0.12)", line=dict(width=0), name="80% interval"))
+                         fillcolor=rgba(HERO, 0.14), line=dict(width=0), name="80% interval"))
 fig.add_trace(go.Scatter(x=fc["Month"], y=fc["pct"], name="Forecast",
-                         line=dict(color="#e9b820", width=2.5, dash="dash"), mode="lines+markers"))
+                         line=dict(color=HERO, width=2.5, dash="dash"), mode="lines+markers"))
 fig.add_shape(type="line", x0=now, x1=now, y0=0, y1=1, yref="paper",
               line=dict(color="rgba(255,255,255,0.15)", dash="dot"))
 fig.add_annotation(x=now, y=1.04, yref="paper", text="NOW", showarrow=False,
@@ -42,7 +43,7 @@ base_layout(fig, height=280, yrange=[85, 101])
 st.plotly_chart(fig, use_container_width=True)
 
 c1, c2, c3 = st.columns(3)
-with c1, st.container(key="gold_fc"):
+with c1, st.container(key="hero_fc"):
     st.metric("Avg Forecast OTP", f"{fc['Forecasted_OTP'].mean():.2%}")
 c2.metric("Lowest Month Forecast", f"{fc['Forecasted_OTP'].min():.2%}",
           f"{fc.loc[fc['Forecasted_OTP'].idxmin(), 'Month']:%b %Y}", delta_color="off")

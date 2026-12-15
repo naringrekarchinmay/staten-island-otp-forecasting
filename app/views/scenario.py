@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 from shared.styles import page_header, breadcrumb, chart_title
 from shared import data
-from shared.charts import base_layout
+from shared.charts import base_layout, SECONDARY
 
 breadcrumb("SCENARIO LAB", prev=("views/forecast.py", "04 AI Forecast"), nxt=("views/research.py", "06 Research"))
 page_header("05", "Scenario Lab", "What If?",
@@ -37,7 +37,7 @@ else:
 chart_title("Scenario Forecast vs. Baseline")
 fig = go.Figure()
 fig.add_trace(go.Scatter(x=base["Month"], y=base["Forecasted_OTP"] * 100, name="Baseline",
-                         line=dict(color="#4a8ab0", width=2), mode="lines+markers"))
+                         line=dict(color=SECONDARY, width=2), mode="lines+markers"))
 fig.add_trace(go.Scatter(x=scen["Month"], y=scen["Forecasted_OTP"] * 100,
                          name=f"+{increase}% Delay Scenario",
                          line=dict(color="#ef4444", width=2.5, dash="dash"), mode="lines+markers"))
