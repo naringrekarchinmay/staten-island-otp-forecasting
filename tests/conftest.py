@@ -1,4 +1,5 @@
 """Shared fixtures: path setup, synthetic mini-series, and a stub model."""
+import os
 import sys
 from pathlib import Path
 
@@ -10,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # Views and shared modules import as `from shared import data`, so the app
 # directory must be on sys.path exactly as when streamlit runs from repo root.
 sys.path.insert(0, str(ROOT / "app"))
+# Page smoke tests must never call the live MTA alerts feed.
+os.environ.setdefault("SIR_ALERTS_OFFLINE", "1")
 
 STUB_FEATURES = ["OTP_Lag_1", "OTP_Lag_2", "OTP_Lag_3", "OTP_Rolling_3", "Delay_Rate"]
 

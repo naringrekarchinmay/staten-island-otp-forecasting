@@ -1,7 +1,7 @@
 # Staten Island Railway OTP Forecasting & Explainable AI Dashboard
 
 [![CI](https://github.com/naringrekarchinmay/staten-island-otp-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/naringrekarchinmay/staten-island-otp-forecasting/actions/workflows/ci.yml)
-[![Live dashboard](https://img.shields.io/badge/dashboard-live-e9b820)](https://staten-island-otp-forecasting.streamlit.app)
+[![Live dashboard](https://img.shields.io/badge/dashboard-live-0039a6)](https://staten-island-otp-forecasting.streamlit.app)
 [![Python 3.13](https://img.shields.io/badge/python-3.13-3776ab)](https://www.python.org/)
 
 ### [→ Open the live dashboard](https://staten-island-otp-forecasting.streamlit.app)
@@ -612,7 +612,7 @@ staten-island-otp-forecasting/
 │   │   ├── forecast.py
 │   │   ├── scenario.py
 │   │   └── research.py
-│   ├── shared/                   # data.py, charts.py, styles.py helpers
+│   ├── shared/                   # data.py, charts.py, styles.py, alerts.py (live SIR alerts)
 │   └── static/                   # Image assets
 │
 ├── data/

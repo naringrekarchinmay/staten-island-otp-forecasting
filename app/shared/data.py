@@ -89,3 +89,29 @@ RISK_COLOR = {"Low": "#22c55e", "Medium": "#f59e0b", "High": "#ef4444"}
 
 def style_risk(df, col="Risk Level"):
     return df.style.map(lambda v: f"color: {RISK_COLOR.get(v, '#fff')}; font-weight: 600", subset=[col])
+
+
+def since(df, years, col="Month"):
+    """Rows within `years` of the latest date in `col`; all rows when years is None."""
+    if not years:
+        return df
+    end = df[col].max()
+    return df[df[col] >= end - pd.DateOffset(years=years)]
+
+
+MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def mom_change_grid(df_clean):
+    """7-Day OTP change vs. the previous month, in points, as a year x month grid.
+
+    The series is put on a monthly grid before differencing, so a missing month
+    shows up as NaN rather than as a silent two-month change.
+    """
+    s = (seven_day(df_clean).set_index("Month")["On-Time Performance"]
+         .asfreq("MS"))
+    change = s.diff() * 100
+    grid = pd.DataFrame({"year": change.index.year, "month": change.index.month, "v": change.values})
+    grid = grid.pivot(index="year", columns="month", values="v").reindex(columns=range(1, 13))
+    grid.columns = MONTH_ABBR
+    return grid

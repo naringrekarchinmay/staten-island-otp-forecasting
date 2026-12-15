@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-from shared.styles import page_header, breadcrumb, chart_title, GOLD
+from shared.styles import page_header, breadcrumb, chart_title, rgba, YELLOW as HERO, SKY
 from shared import data
 from shared.charts import base_layout
 
@@ -22,14 +22,14 @@ with tabRO:
 
     st.dataframe(
         ro[["Model", "MAE", "RMSE", "MedianAE", "MaxAE", "WinRate"]].style.apply(
-            lambda r: ["background-color: rgba(233,184,32,0.12)"] * len(r)
+            lambda r: [f"background-color: {rgba(HERO, 0.12)}"] * len(r)
             if r["Model"] in TOP_GROUP else [""] * len(r), axis=1)
           .format({"MAE": "{:.3f}", "RMSE": "{:.3f}", "MedianAE": "{:.3f}",
                    "MaxAE": "{:.2f}", "WinRate": "{:.1f}%"}),
         use_container_width=True, hide_index=True)
 
     chart_title(f"Mean Absolute Error across {n_origins} one-step-ahead forecasts (pts)")
-    colors = [GOLD if m in TOP_GROUP else "rgba(74,138,176,0.6)" for m in ro["Model"]]
+    colors = [HERO if m in TOP_GROUP else rgba(SKY, 0.6) for m in ro["Model"]]
     fig = go.Figure(go.Bar(x=ro["Model"], y=ro["MAE"], marker_color=colors))
     base_layout(fig, height=250, pct_axis=False, legend=False)
     fig.update_xaxes(tickfont=dict(size=10))
@@ -51,7 +51,7 @@ with tab13:
     p13.insert(1, "Rank", range(1, len(p13) + 1))
     best = p13.loc[0, "Model"]
     st.dataframe(
-        p13.style.apply(lambda r: ["background-color: rgba(233,184,32,0.12)"] * len(r)
+        p13.style.apply(lambda r: [f"background-color: {rgba(HERO, 0.12)}"] * len(r)
                         if r["Model"] == best else [""] * len(r), axis=1)
            .format({"MAE": "{:.4f}", "RMSE": "{:.4f}", "R2": "{:.4f}", "MAPE": "{:.4f}"}),
         use_container_width=True, hide_index=True)
@@ -60,7 +60,7 @@ with tab13:
     for col, metric in ((c1, "MAE"), (c2, "RMSE")):
         with col:
             chart_title(f"Single-Window {metric} (pts, lower is better)")
-            colors = [GOLD if m == best else "rgba(74,138,176,0.6)" for m in p13["Model"]]
+            colors = [HERO if m == best else rgba(SKY, 0.6) for m in p13["Model"]]
             fig = go.Figure(go.Bar(x=p13["Model"], y=p13[metric], marker_color=colors))
             base_layout(fig, height=230, pct_axis=False, legend=False)
             fig.update_xaxes(tickfont=dict(size=9))
@@ -83,14 +83,14 @@ with tab14:
     with c1:
         chart_title("MAE by Chronological Fold")
         fig = go.Figure(go.Bar(x=folds["Fold"], y=folds["MAE"],
-                               marker_color=["rgba(74,138,176,0.6)"] * 4 + [GOLD]))
+                               marker_color=[rgba(SKY, 0.6)] * 4 + [HERO]))
         base_layout(fig, height=230, pct_axis=False, legend=False)
         fig.update_xaxes(title="Fold (1 = earliest era)", dtick=1)
         st.plotly_chart(fig, use_container_width=True)
     with c2:
         chart_title("Error vs. Training History")
         fig = go.Figure(go.Scatter(x=folds["Train_Rows"], y=folds["MAE"], mode="lines+markers",
-                                   line=dict(color=GOLD, width=2.5)))
+                                   line=dict(color=HERO, width=2.5)))
         base_layout(fig, height=230, pct_axis=False, legend=False)
         fig.update_xaxes(title="Training rows available")
         st.plotly_chart(fig, use_container_width=True)
@@ -106,9 +106,9 @@ with tab15:
     chart_title("Observed vs. Expected Coverage")
     fig = go.Figure()
     fig.add_trace(go.Bar(x=["80% Interval", "90% Interval"], y=[80, 90], name="Expected",
-                         marker_color="rgba(74,138,176,0.5)"))
+                         marker_color=rgba(SKY, 0.5)))
     fig.add_trace(go.Bar(x=["80% Interval", "90% Interval"], y=list(p15["Coverage_Percentage"]),
-                         name="Observed", marker_color=GOLD))
+                         name="Observed", marker_color=HERO))
     base_layout(fig, height=240, pct_axis=False)
     fig.update_yaxes(range=[0, 100], ticksuffix="%")
     st.plotly_chart(fig, use_container_width=True)
@@ -119,7 +119,7 @@ with tab15:
 st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
 chart_title("AI Explainability — Top Operational Drivers (mean |SHAP|)")
 shap_imp = data.load_report("shap_importance.csv").head(6).iloc[::-1]
-colors = ["rgba(74,138,176,0.5)"] * 5 + [GOLD]
+colors = [rgba(SKY, 0.5)] * 5 + [HERO]
 fig = go.Figure(go.Bar(x=shap_imp["MeanAbsSHAP"], y=shap_imp["Feature"], orientation="h",
                        marker_color=colors))
 base_layout(fig, height=220, pct_axis=False, legend=False)

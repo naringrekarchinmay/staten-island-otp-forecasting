@@ -1,5 +1,8 @@
 """Reusable Plotly builders in the Dispatch theme."""
 import plotly.graph_objects as go
+from shared.styles import MTA_BLUE, YELLOW, SKY, PURPLE
+
+HERO, SECONDARY, TERTIARY = YELLOW, SKY, PURPLE
 
 BG = "#0a1520"
 GRID = "rgba(255,255,255,0.05)"
@@ -16,7 +19,7 @@ def base_layout(fig, height=250, pct_axis=True, yrange=None, legend=True):
         showlegend=legend,
         legend=dict(orientation="h", y=1.08, x=0, bgcolor="rgba(0,0,0,0)",
                     font=dict(family="DM Mono, monospace", size=10)),
-        hoverlabel=dict(bgcolor="#1b2d52", font_family="Barlow, sans-serif"),
+        hoverlabel=dict(bgcolor=MTA_BLUE, font_family="Barlow, sans-serif"),
     )
     if pct_axis:
         fig.update_yaxes(ticksuffix="%", tickformat=".0f")
