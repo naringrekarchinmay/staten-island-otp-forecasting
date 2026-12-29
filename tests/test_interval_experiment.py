@@ -48,3 +48,9 @@ def test_summary_counts_only_scored_origins():
 def test_wilson_interval_matches_a_hand_value():
     low, high = ie.wilson(80, 100)
     assert (round(low, 1), round(high, 1)) == (71.1, 86.7)
+
+
+def test_committed_coverage_table_follows_from_the_phase22_forecasts():
+    rows = pd.read_csv(ie.PREDICTIONS_CSV, parse_dates=["target_month"])
+    pd.testing.assert_frame_equal(ie.summarize_coverage(ie.intervals(rows)),
+                                  pd.read_csv(ie.COVERAGE_CSV))

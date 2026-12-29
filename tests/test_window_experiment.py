@@ -83,3 +83,13 @@ def test_xgboost_is_direct_and_one_step_matches_phase22():
     expected = xgboost_forecast(Series.X.iloc[:origin - 1], pd.Series(Series.otp[1:origin]),
                                 Series.X.iloc[[origin - 1]])
     assert run(Series.otp, Series.X, origin)["XGBoost"][0] == expected
+
+
+def test_committed_reports_follow_from_the_committed_forecasts():
+    rolling = pd.read_csv(we.ROLLING_CSV, parse_dates=["target_month"])
+    holdout = pd.read_csv(we.HOLDOUT_CSV, parse_dates=["target_month", "window_start"])
+    assert holdout.window_start.nunique() == 119
+    _, models, margins = we.build_reports(rolling, holdout)
+    assert list(margins.Windows) == [122, 119, 113, 119]
+    for built, path in [(models, we.MODELS_CSV), (margins, we.MARGINS_CSV)]:
+        pd.testing.assert_frame_equal(built.reset_index(drop=True), pd.read_csv(path))

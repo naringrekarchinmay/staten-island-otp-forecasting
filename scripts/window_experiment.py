@@ -160,22 +160,8 @@ def full_sample_winner(predictions: pd.DataFrame) -> str:
     return ae.groupby(predictions.model).mean().idxmin()
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--report-only", action="store_true",
-                        help="rebuild reports from the saved holdout forecasts")
-    args = parser.parse_args()
-    dates = ["target_month"]
-    rolling = pd.read_csv(ROLLING_CSV, parse_dates=dates)
-
-    if args.report_only:
-        holdout = pd.read_csv(HOLDOUT_CSV, parse_dates=dates + ["window_start"])
-    else:
-        holdout = run_holdout()
-        holdout.to_csv(HOLDOUT_CSV, index=False)
-    print("Largest horizon-1 gap from Phase 22:")
-    print(check_one_step(holdout, rolling).to_string())
-
+def build_reports(rolling: pd.DataFrame, holdout: pd.DataFrame):
+    """Window winners, per-model wins and margin statistics for both studies."""
     errors = rolling.assign(ae=(rolling.actual - rolling.predicted).abs()).pivot_table(
         index="target_month", columns="model", values="ae")[MODEL_ORDER]
     rolling_winner = full_sample_winner(rolling)
@@ -195,10 +181,28 @@ def main() -> None:
         winners.append(ranked.assign(study=study))
         models.append(per_model)
         margins.append(row)
-    pd.concat(winners).to_csv(WINNERS_CSV, index=False)
-    models = pd.concat(models)
+    return pd.concat(winners), pd.concat(models), pd.concat(margins)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-only", action="store_true",
+                        help="rebuild reports from the saved holdout forecasts")
+    args = parser.parse_args()
+    dates = ["target_month"]
+    rolling = pd.read_csv(ROLLING_CSV, parse_dates=dates)
+
+    if args.report_only:
+        holdout = pd.read_csv(HOLDOUT_CSV, parse_dates=dates + ["window_start"])
+    else:
+        holdout = run_holdout()
+        holdout.to_csv(HOLDOUT_CSV, index=False)
+    print("Largest horizon-1 gap from Phase 22:")
+    print(check_one_step(holdout, rolling).to_string())
+
+    winners, models, margins = build_reports(rolling, holdout)
+    winners.to_csv(WINNERS_CSV, index=False)
     models.to_csv(MODELS_CSV, index=False)
-    margins = pd.concat(margins)
     margins.to_csv(MARGINS_CSV, index=False)
 
     pooled = holdout.assign(ae=(holdout.actual - holdout.predicted).abs())
