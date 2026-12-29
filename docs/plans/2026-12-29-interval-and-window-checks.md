@@ -61,4 +61,4 @@ on months before the window and forecast all six.
 - [x] Tests for both studies, watched failing
 - [x] `scripts/interval_experiment.py` and `scripts/window_experiment.py`
 - [x] Run, commit result files
-- [ ] Update the papers folder
+- [x] Update the papers folder
