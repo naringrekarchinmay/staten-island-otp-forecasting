@@ -58,7 +58,7 @@ on months before the window and forecast all six.
 
 ## Tasks
 
-- [ ] Tests for both studies, watched failing
-- [ ] `scripts/interval_experiment.py` and `scripts/window_experiment.py`
-- [ ] Run, commit result files
+- [x] Tests for both studies, watched failing
+- [x] `scripts/interval_experiment.py` and `scripts/window_experiment.py`
+- [x] Run, commit result files
 - [ ] Update the papers folder
