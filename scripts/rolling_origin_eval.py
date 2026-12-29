@@ -50,6 +50,11 @@ def moving_average_forecast(history: np.ndarray, window: int) -> float:
 
 def sarima_forecast(history: np.ndarray, months: pd.DatetimeIndex) -> float:
     """One-step SARIMA(1,1,1)(1,1,1,12) forecast, matching notebook 07."""
+    return float(sarima_path(history, months, 1)[0])
+
+
+def sarima_path(history: np.ndarray, months: pd.DatetimeIndex, steps: int) -> np.ndarray:
+    """The same SARIMA fit, forecasting `steps` months ahead."""
     from statsmodels.tsa.statespace.sarimax import SARIMAX
 
     series = pd.Series(history, index=months).asfreq("MS").interpolate()
@@ -58,11 +63,16 @@ def sarima_forecast(history: np.ndarray, months: pd.DatetimeIndex) -> float:
         fit = SARIMAX(series, order=(1, 1, 1), seasonal_order=(1, 1, 1, 12),
                       enforce_stationarity=False, enforce_invertibility=False
                       ).fit(disp=False)
-        return float(fit.forecast(steps=1).iloc[0])
+        return fit.forecast(steps=steps).to_numpy()
 
 
 def prophet_forecast(history: np.ndarray, months: pd.DatetimeIndex) -> float:
     """One-step Prophet forecast with yearly seasonality, matching notebook 07."""
+    return float(prophet_path(history, months, 1)[0])
+
+
+def prophet_path(history: np.ndarray, months: pd.DatetimeIndex, steps: int) -> np.ndarray:
+    """The same Prophet fit, forecasting `steps` months ahead."""
     from prophet import Prophet
 
     frame = pd.DataFrame({"ds": months, "y": history})
@@ -71,8 +81,8 @@ def prophet_forecast(history: np.ndarray, months: pd.DatetimeIndex) -> float:
         model = Prophet(yearly_seasonality=True, weekly_seasonality=False,
                         daily_seasonality=False)
         model.fit(frame)
-        future = model.make_future_dataframe(periods=1, freq="MS")
-        return float(model.predict(future)["yhat"].iloc[-1])
+        future = model.make_future_dataframe(periods=steps, freq="MS")
+        return model.predict(future)["yhat"].to_numpy()[-steps:]
 
 
 def xgboost_forecast(X_train: pd.DataFrame, y_train: pd.Series,
