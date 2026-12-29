@@ -61,8 +61,10 @@ table = pd.DataFrame({
 })
 st.dataframe(data.style_risk(table), use_container_width=True, hide_index=True)
 
+coverage80 = data.load_report("phase15_prediction_interval_summary.csv")["Coverage_Percentage"].iloc[0]
 st.markdown(
     "<p style=\"font-family:'Barlow',sans-serif;font-size:12px;color:rgba(255,255,255,0.35);\">"
     "Recursive forecast: each prediction feeds back as a lag feature. The 80% band uses Phase 15 "
-    "residual bounds (−3.1 / +3.4 pts, observed coverage 79.5%); interval calibration applies to "
-    "the one-step forecast and widens in practice at longer horizons.</p>", unsafe_allow_html=True)
+    f"residual bounds ({data.PI80[0]:+.1f} / {data.PI80[1]:+.1f} pts). Its {coverage80:.1f}% coverage "
+    "is in-sample. It is a one-step band, and real uncertainty widens at longer horizons.</p>",
+    unsafe_allow_html=True)

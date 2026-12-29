@@ -420,6 +420,36 @@ def test_november_effect_prose_matches_the_csv():
         )
 
 
+def test_interval_check_and_window_study_prose_matches_the_csvs():
+    """The Phase 27 and Phase 28 figures quoted in the README."""
+    reports = REPO_ROOT / "outputs" / "reports"
+    _, coverage = load_csv(reports / "phase27_interval_coverage.csv")
+    by_level = {
+        level: {r["Model"]: float(r["Coverage_Percentage"]) for r in coverage if r["Level"] == level}
+        for level in ("80", "90")
+    }
+    low80, high80 = min(by_level["80"].values()), max(by_level["80"].values())
+    low90, high90 = min(by_level["90"].values()), max(by_level["90"].values())
+
+    _, margins = load_csv(reports / "phase28_window_margin_summary.csv")
+    holdout = next(r for r in margins if r["Study"].startswith("b"))
+    _, models = load_csv(reports / "phase28_window_model_summary.csv")
+    baseline_wins = sum(
+        int(r["Wins"]) for r in models
+        if r["Study"].startswith("b") and r["Model"] in ("Naive", "3-Month MA", "6-Month MA")
+    )
+    windows = int(holdout["Windows"])
+
+    text = README.read_text()
+    for stated in (
+        f"XGBoost {by_level['80']['XGBoost']:.0f}% at 80%, {by_level['90']['XGBoost']:.0f}% at 90%",
+        f"from {low80:.0f}% to {high80:.0f}% and from {low90:.0f}% to {high90:.0f}%",
+        f"in {float(holdout['Differs_From_Full_Sample_Pct']):.0f}% of",
+        f"{100 * baseline_wins / windows:.0f}% of windows, {baseline_wins} of {windows}",
+    ):
+        assert stated in text, f"README must state {stated!r}"
+
+
 def test_headline_summary_prose_matches_the_csvs():
     """The README headline table states CV spread and coverage in prose."""
     _, cv = load_csv(REPO_ROOT / "outputs" / "reports" / "phase14_timeseries_cv_summary.csv")
