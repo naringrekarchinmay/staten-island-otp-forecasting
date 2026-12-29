@@ -6,6 +6,9 @@ df7 = data.seven_day(data.load_features())
 avg_otp = df7["On-Time Performance"].mean()
 avg_delay = df7["Delay_Rate"].mean()
 
+mae = data.load_report("phase22_rolling_origin_summary.csv").set_index("Model")["MAE"]
+coverage80 = data.load_report("phase15_prediction_interval_summary.csv")["Coverage_Percentage"].iloc[0]
+
 breadcrumb("HOME", nxt=("views/health.py", "02 System Health"))
 
 st.markdown(f"""
@@ -24,15 +27,16 @@ c1, c2, c3, c4 = st.columns(4)
 with c1, st.container(key="hero_home"):
     st.metric("Avg OTP (7-Day)", f"{avg_otp:.2%}")
 c2.metric("Avg Delay Rate", f"{avg_delay:.2%}")
-c3.metric("Rolling-Origin MAE", "1.52 pts", "-30% vs naive baseline", delta_color="inverse")
-c4.metric("80% Interval Coverage", "79.5%")
+c3.metric("Rolling-Origin MAE", f"{mae['XGBoost']:.2f} pts",
+          f"{mae['XGBoost'] / mae['Naive'] - 1:.0%} vs naive baseline", delta_color="inverse")
+c4.metric("80% Interval Coverage (in-sample)", f"{coverage80:.1f}%")
 
 st.markdown("<div style='height:10px;'></div>", unsafe_allow_html=True)
 
 chapters = [
     ("views/health.py", "02", "System Health", "Current OTP score, delay burden, and reliability status."),
     ("views/trends.py", "03", "OTP Trends", "Twenty years of history, actual vs. predicted, residuals."),
-    ("views/forecast.py", "04", "AI Forecast", "Recursive OTP forecast with calibrated intervals."),
+    ("views/forecast.py", "04", "AI Forecast", "Recursive OTP forecast with prediction intervals."),
     ("views/scenario.py", "05", "Scenario Lab", "Simulate delay increases and model the OTP impact."),
     ("views/research.py", "06", "Research", "Baseline comparison, validation, and SHAP explainability."),
 ]

@@ -1,2 +1,4 @@
 -r requirements.txt
 pytest==8.3.4
+# xgboost's XGBRegressor needs it; the Phase 28 leak tests fit one.
+scikit-learn==1.6.1

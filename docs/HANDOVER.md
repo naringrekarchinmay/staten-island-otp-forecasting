@@ -1,8 +1,8 @@
 # Session Handover
 
-**Written 2026-12-14, after the 2026-11 data refresh and the MTA-theme
-dashboard work. Read this first in a new session.** CI green (145 passed,
-3 skipped locally).
+**Updated 2026-12-29, after Phases 27 and 28 (branch
+`feat/interval-and-window-checks`). Read this first in a new session.**
+161 passed, 3 skipped locally.
 
 ## The project in one paragraph
 
@@ -10,9 +10,9 @@ Forecasting next-month Staten Island Railway on-time performance (7-Day OTP,
 without boat) from 20 years of MTA open data. Live Streamlit dashboard at
 https://staten-island-otp-forecasting.streamlit.app, repo
 `naringrekarchinmay/staten-island-otp-forecasting`, pytest + GitHub Actions
-CI. The user (Chinmay, works in transit analytics) is writing a **paper** with
-Dr. Vaida; the target was August 2026, so it is overdue. Writing the paper
-(`docs/plans/2026-09-13-paper-draft.md`, Phase C) is the priority.
+CI. The user (Chinmay, works in transit analytics) set the paper with Dr. Vaida
+aside on 2026-12-21. The paper with Dr. Bellur comes first; its proposal is in
+`../papers/paper_proposal.md`.
 
 ## The data vintage (frozen for the paper)
 
@@ -61,9 +61,13 @@ hold-out (Phase 13) ranked XGBoost 1st, 3rd, 1st on the 2026-01, 2026-06 and
 by 18.7%" claim is retired. This is the paper's methods contribution.
 
 Intervals (Phase 15): 80.0% / 90.0% coverage at 80/90%, but **in-sample by
-construction**. Notebook 09 scores coverage on the same CV residuals that set
-the bounds, so it cannot show calibration. README says so; an out-of-sample
-check is still to do.
+construction**. Phase 27 (out of sample, on rolling-origin errors, 100 origins):
+XGBoost 83% / 93%, all six models 76% to 87% and 86% to 96%. It does not test
+the dashboard's Phase 15 bounds.
+
+Holdout windows (Phase 28): in 119 six-month fixed holdouts the winner is not
+SARIMA in 74%, and a simple baseline wins 31%. The top three are nearly tied, so
+much of the 74% is expected.
 
 ## Findings beyond the headline (all on 124 origins)
 
@@ -95,18 +99,13 @@ would re-open every frozen number mid-paper for no change in conclusion
 
 ## Immediate next steps, in order
 
-1. **Write the paper**: `docs/plans/2026-09-13-paper-draft.md`, Phase C
-   (Tasks C1 to C7). `reports/paper.md` does not exist yet; the number tests in
-   `tests/test_report_numbers.py` switch on when it does.
-2. **Decide two things for the paper with Chinmay:** whether Phase 25
-   (Chronos) goes in, and whether to run an out-of-sample interval check
-   before quoting Phase 15.
-3. **Send Dr. Vaida a short update.** The story changed: three-way tie, weather
-   null, autumn regime isolation, a third vintage confirming the fragility, and
-   Chronos. Show Chinmay the draft first.
-4. Paper plan Phase D loose end: the GitHub repo **About** field is empty
-   (Task D2, `gh repo edit`). Task D1 (broken README image) is done.
-5. Later, optional: adopt `is_autumn` post-submission; daily storm-level
+1. **Dr. Bellur's paper**: E1 (Phase 28) is run. The outreach email draft is in
+   `../papers/outreach_email_bellur.md`; Chinmay sends it.
+2. **Decide whether Phase 25 (Chronos) goes in the paper.**
+3. The GitHub repo **About** field may still be empty (`gh repo edit`).
+4. `PROJECT_ROADMAP.md` (July 2026) still quotes old metrics and calls the
+   intervals calibrated.
+5. Later, optional: adopt `is_autumn` after submission; daily storm-level
    weather as a new phase.
 
 ## Environment
@@ -184,13 +183,14 @@ reports without refitting).
 
 ## Where things live
 
-- Plans: `docs/plans/`. Open: `2026-09-13-paper-draft.md` (Phase C onward).
-  Complete: submission-readiness, data-refresh (2026-07), weather-features,
+- Plans: `docs/plans/`. Set aside: `2026-09-13-paper-draft.md` (Dr. Vaida).
+  Complete: interval-and-window-checks (2026-12-29), submission-readiness, data-refresh (2026-07), weather-features,
   data-refresh-2026-11. Deployment + refresh runbook: `docs/deployment.md`.
 - Scripts: `scripts/` (fetch_mta_data, fetch_weather_data, weather_features,
   rolling_origin_eval, weather_experiment, autumn_experiment,
-  foundation_model_experiment, vintage_comparison).
-- Results: `outputs/reports/phase{13,14,15,22,23,24,25}_*`, vintages under
+  foundation_model_experiment, vintage_comparison, interval_experiment,
+  window_experiment).
+- Results: `outputs/reports/phase{13,14,15,22,23,24,25,27,28}_*`, vintages under
   `outputs/reports/vintages/`, figures in `outputs/figures/`. Notebooks 01-11
   in `notebooks/`.
 - Dashboard: `app/` (views + shared). Research page has a Rolling Origin tab.
